@@ -4,38 +4,44 @@
 REJECTED
 
 ## Summary
-The three changed files (models.py, migration 0012, bread_page.html) match the design. The field, editor panel, API field, migration and template block are correct and follow existing conventions. The migration depends on 0011 and is a plain AddField. However, sdlc/runtime-check.md reports FAILED: the first setup step (`uv run ./manage.py migrate --noinput`) could not spawn `./manage.py`. Per the review rules the runtime check is ground truth, so nothing was verified at runtime (migration application, detail page rendering, Pages API response). The cause may be an environment or invocation problem (the run snapshot uses `uv run python manage.py ...` from `app/`, and `./manage.py` may be non-executable or run from the wrong directory), but it must be resolved and the runtime check re-run until it passes. The Coder also noted that `uv run` could not find ruff/django and used `.venv/bin/*` instead, which hints at an environment problem.
+The three planned files (models.py, migration 0012, bread_page.html) match the design. The field, the FieldPanel, the APIField, the migration and the template conditional are correct, and the migration depends on 0011 as specified. However, sdlc/runtime-check.md is FAILED: `uv run ./manage.py migrate --noinput` failed with "Failed to spawn: ./manage.py". The Coder reports a file-mode change on app/manage.py and says it has not verified that this fixes the failure. It also reports that `uv run` resolves to the parent project's venv, so the build/lint gate commands cannot run. Nothing was verified at runtime, so the critical runtime finding is still open. The API route (`/api/v2/` in bakerydemo/urls.py) is only asserted in the build summary and was not exercised by a probe. This change adds no new client-side calls.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| critical | sdlc/runtime-check.md | setup step `uv run ./manage.py migrate --noinput` | Runtime check FAILED: "Failed to spawn: ./manage.py ... No such file or directory". The app was never started, so AC-3/4/5/6 are unverified at runtime. | Find out why `./manage.py` cannot be spawned (wrong working dir, missing exec bit, or file not at that path). Make the project startable (e.g. `uv run python manage.py migrate --noinput` from `app/`) and re-run the runtime check until it passes. |
-| minor | sdlc/build-summary.md | Assumptions | `uv run` did not find ruff or django, so checks ran via `.venv/bin/*`. The pipeline gate uses `uv run` and may fail the same way. | Make sure the uv environment is usable so the gate commands work. |
-| nit | bakerydemo/breads/models.py | `gluten_free` field | No explicit verbose_name/help_text. The default label renders as "Gluten free", as designed. | None required. |
+| critical | sdlc/runtime-check.md | setup step `uv run ./manage.py migrate --noinput` | Runtime check FAILED: "error: Failed to spawn: ./manage.py (No such file or directory)". The app could not start, so the migration, the detail page and the API field were never exercised at runtime. | Make the runtime setup work, then re-run it. The shebang is `#!/usr/bin/env python`, so a `python` must be on PATH, or the check should use `python manage.py`. Point uv at `app/.venv` (for example `UV_PROJECT_ENVIRONMENT` or `VIRTUAL_ENV`). Confirm the check passes. |
+| major | app/manage.py | file mode (chmod +x) | Unplanned change outside the design scope. It is documented in the build summary, but the Coder says it is unverified and it is a workaround for an environment problem. If the mode change does not reach the diff or the runtime environment, it does nothing. | Either confirm it fixes the runtime check, or revert it and fix the invocation (`python manage.py ...`) in the pipeline environment. |
+| major | environment (app/ has no pyproject.toml or uv.lock) | gate commands | `uv run ruff ...` and `uv run python manage.py ...` resolve to a parent venv with no django or ruff. The lint, check and makemigrations gate never ran. AC-7 (`makemigrations --check`) is only backed by a manual dry-run with the app venv. | Fix the environment so the gate runs via `uv run` and passes, or have the pipeline use `app/.venv`. Report the gate results. |
+| minor | bakerydemo/breads/models.py | `gluten_free` field | No explicit `verbose_name` or `help_text`. This matches the design (the default verbose name renders as "Gluten free"), so it is informational only. | None needed. |
 
 ## Checklist
-- [x] Implementation matches the design exactly
-- [x] All endpoints, parameters, and response shapes are correct (APIField added; route not verified at runtime)
+- [ ] Implementation matches the design exactly (code matches; runtime verification is missing)
+- [x] All endpoints, parameters, and response shapes are correct (APIField added, read-only)
 - [x] All error cases are handled as specified in design section 7 (no new error paths)
 - [x] No silent failures or swallowed exceptions
-- [x] All inputs are validated before use (BooleanField, standard form handling)
-- [x] Passwords/secrets are never logged or returned
-- [x] Authentication/authorization unchanged (public read-only API as designed)
+- [x] All inputs are validated before use (Django BooleanField)
+- [x] Passwords/secrets are never logged or returned in responses
+- [x] Authentication/authorization is enforced where the design requires it
 - [x] No string-interpolated database queries
 - [x] No sensitive data in error messages
-- [x] Code matches the existing style
+- [ ] Code matches the existing style and passes ruff (the gate did not run via uv; the Coder reports clean results using the app venv)
 - [x] Functions are small and single-purpose
 - [x] No dead code or unnecessary complexity
-- [x] Type annotations n/a
-- [x] New team member could understand this
-- [x] No new magic numbers/strings
-- [x] Error messages n/a
-- [x] Coder only modified files in the design's scope
-- [x] No undocumented out-of-scope changes (test files deliberately left to the Tester)
-- [ ] Runtime check passed (FAILED, blocking)
+- [x] Type annotations are present and correct (not applicable)
+- [x] New team member could understand this in 6 months
+- [x] Magic numbers/strings are extracted to named constants
+- [x] Error messages are clear and actionable
+- [ ] Coder only modified files listed in the design's scope (app/manage.py mode change is out of scope)
+- [x] Any out-of-scope change is documented in build-summary.md
+- [x] Regression risk areas identified
+- [ ] Runtime check PASSED (it FAILED)
 
 ## Regression risk areas
-- bakerydemo/breads/models.py: BreadPage editor form (checkbox default False, ticking saves True), Pages API detail and list with `fields=gluten_free`.
-- bakerydemo/breads/migrations/0012_breadpage_gluten_free.py: applies on existing data (rows get False); `makemigrations --check` stays clean; fixture loading / `load_initial_data` still works.
-- bakerydemo/templates/breads/bread_page.html: "Gluten free" shown only when True, absent when False; Origin/Type/Ingredients blocks unaffected.
-- Confirm the API route in the project URLs (assumed `/api/v2/pages/`).
+- bakerydemo/breads/migrations/0012_breadpage_gluten_free.py: apply on a database with existing bread pages and check that gluten_free is False. `makemigrations --check` must report no changes.
+- Demo data: `load_initial_data` and the fixture must still load without error.
+- bakerydemo/templates/breads/bread_page.html: the detail page renders the "Gluten free" label when True and no label when False. Origin, Type and Ingredients must still render.
+- Wagtail Pages API (`/api/v2/pages/{id}/` and the list with `?type=breads.BreadPage&fields=gluten_free`): `gluten_free` is included and the field is not writable.
+- Editor form: the checkbox is unticked by default and saves False (AC-1). Ticking it and publishing stores True (AC-2).
+- app/manage.py: the executable-bit change and the startup path used by the runtime check.
+
+Note: the design found no guidelines; none were re-searched in this review.
