@@ -1,0 +1,8 @@
+{
+  "status": {
+    "sast": "ran",
+    "dependency_audit": "tool missing",
+    "licence_check": "not configured"
+  },
+  "findings": []
+}

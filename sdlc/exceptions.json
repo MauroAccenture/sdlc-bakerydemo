@@ -1,0 +1,36 @@
+{
+  "run_id": "3291740c-4161-4cde-9030-1285455998db",
+  "created": "2026-12-11T15:32:47.571427+00:00",
+  "exceptions": [
+    {
+      "stage": "code_review",
+      "class": "rejected",
+      "detail": "Code review not APPROVED after all retries (sdlc/code-review.md)"
+    },
+    {
+      "stage": "qa",
+      "class": "rejected",
+      "detail": "QA review not APPROVED after all retries (sdlc/qa-review.md)"
+    },
+    {
+      "stage": "coder",
+      "class": "validation_gate_failed",
+      "detail": "uv run ruff check . exit 2; uv run ruff format --check . exit 2; uv run python manage.py check exit 1; uv run python manage.py makemigrations --check --noinput exit 1"
+    },
+    {
+      "stage": "coder",
+      "class": "validation_gate_failed",
+      "detail": "uv run ruff check . exit 2; uv run ruff format --check . exit 2; uv run python manage.py check exit 1; uv run python manage.py makemigrations --check --noinput exit 1"
+    },
+    {
+      "stage": "code_reviewer",
+      "class": "loop_exhausted",
+      "detail": "coder_loop exhausted after 2 attempts (code_reviewer still 'rejected'); continuing to 'approved' with the finding recorded"
+    },
+    {
+      "stage": "qa",
+      "class": "loop_exhausted",
+      "detail": "qa_loop exhausted after 2 attempts (qa still 'rejected'); continuing to 'approved' with the finding recorded"
+    }
+  ]
+}
