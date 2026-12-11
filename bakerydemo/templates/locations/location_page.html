@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load wagtailimages_tags navigation_tags static %}
+
+{% block content %}
+    {% include "base/include/header-hero.html" %}
+
+    <div class="container bread-detail">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-7">
+                    <div class="row">
+                        {% if page.introduction %}
+                            <p class="bread-detail__introduction">
+                                {{ page.introduction }}
+                            </p>
+                        {% endif %}
+
+                        <div class="hidden-md-down">
+                            {{ page.body }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 col-md-offset-1">
+                    <div class="row">
+                        <div class="bread-detail__meta">
+                            <h2 class="location__meta-title">Operating Status</h2>
+                            {% comment %}
+                                Fetch the status of the location on the client side
+                                as a Wagtail API usage example and to allow for
+                                caching of the whole page without the status.
+                            {% endcomment %}
+                            {% if request.is_preview %}
+                                {% if page.is_open %}
+                                    This location is currently open.
+                                {% else %}
+                                    Sorry, this location is currently closed.
+                                {% endif %}
+                            {% else %}
+                                <location-status url="{% url 'wagtailapi_v3:detail_page' page.pk %}">
+                                    Please wait…
+                                </location-status>
+                            {% endif %}
+
+
+                            <h2 class="location__meta-title">Address</h2>
+                            <address>{{ page.address|linebreaks }}</address>
+
+                            {% with operating_days=page.operating_days.all %}
+                                {% if operating_days %}
+                                    <h2 class="location__meta-title">Opening hours</h2>
+                                    {% for operating_day in operating_days %}
+                                        <time datetime="{{ operating_day }}" class="location__time">
+                                            <span class="location__day">{{ operating_day.day }}</span>:
+                                            <span class="location__hours">
+                                                {% if operating_day.closed == True %}
+                                                    Closed
+                                                {% else %}
+                                                    {% for slot in operating_day.time_slots.all %}
+                                                        {{ slot.opening_time }} - {{ slot.closing_time }}{% if not forloop.last %},{% endif %}
+                                                    {% empty %}
+                                                        -
+                                                    {% endfor %}
+                                                {% endif %}
+                                            </span></time>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="row hidden-md-up">
+                        {{ page.body }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+
+{% block js %}
+    {{ block.super }}
+    <script type="module" src="{% static 'js/location-status.js' %}"></script>
+{% endblock js %}
