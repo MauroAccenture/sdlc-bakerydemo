@@ -8,3 +8,14 @@ gate:
   - "uv run ./manage.py check"
   - "uv run ./manage.py makemigrations --check --noinput"
 test: "env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run ./manage.py test"
+runtime_check:
+  setup:
+    - "uv run ./manage.py migrate --noinput"
+    - "uv run ./manage.py load_initial_data"
+  entrypoint: "http://127.0.0.1:8100"
+  services:
+    - name: web
+      command: "uv run ./manage.py runserver 127.0.0.1:8100 --noreload"
+      ready:
+        url: "http://127.0.0.1:8100/"
+        timeout_s: 120
