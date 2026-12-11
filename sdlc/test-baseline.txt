@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/maurodidio/ai-native-sdlc/.runs/stack/92082fcb-2507-4abe-a1a7-255559796771/work/app/./manage.py", line 12, in <module>
+    from django.core.management import execute_from_command_line
+ModuleNotFoundError: No module named 'django'
