@@ -1,0 +1,12 @@
+{
+  "probes": [
+    {
+      "id": "api-pages-gluten-free-field",
+      "criterion_id": "AC-5",
+      "method": "GET",
+      "path": "/api/v2/pages/?type=breads.BreadPage&fields=gluten_free",
+      "expect_status": 200,
+      "expect_json": { "items": "array" }
+    }
+  ]
+}
