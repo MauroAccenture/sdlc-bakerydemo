@@ -6,7 +6,12 @@ from wagtail.models import Page, Site
 from wagtail.test.utils import WagtailPageTestCase
 from wagtail.test.utils.form_data import nested_form_data, streamfield
 
-from bakerydemo.breads.models import BreadPage, BreadsIndexPage
+from bakerydemo.breads.models import (
+    BreadPage,
+    BreadsIndexPage,
+    BreadType,
+    Country,
+)
 
 
 class GlutenFreeTest(WagtailPageTestCase):
@@ -148,6 +153,38 @@ class GlutenFreeTest(WagtailPageTestCase):
         state = loader.project_state(("breads", "0012_breadpage_gluten_free"))
         field = state.models["breads", "breadpage"].fields["gluten_free"]
         self.assertIs(field.default, False)
+
+    # AC-6
+    def test_ac6_migration_is_additive_and_depends_on_0011(self):
+        loader = MigrationLoader(None)
+        migration = loader.disk_migrations[("breads", "0012_breadpage_gluten_free")]
+        self.assertIn(("breads", "0011_alter_breadpage_body"), migration.dependencies)
+        self.assertEqual(len(migration.operations), 1)
+        operation = migration.operations[0]
+        self.assertEqual(operation.model_name, "breadpage")
+        self.assertEqual(operation.name, "gluten_free")
+        self.assertIs(operation.field.default, False)
+
+    # AC-3, AC-4
+    def test_ac3_label_sits_alongside_other_metadata(self):
+        country = Country.objects.create(title="Testland")
+        bread_type = BreadType.objects.create(title="Testloaf")
+        bread = self.make_bread(
+            "gf-meta", gluten_free=True, origin=country, bread_type=bread_type
+        )
+        response = self.client.get(bread.url)
+        self.assertContains(response, "Origin")
+        self.assertContains(response, "Testland")
+        self.assertContains(response, "Testloaf")
+        self.assertContains(response, "Gluten free")
+
+    # AC-4
+    def test_ac4_other_metadata_still_renders_without_label(self):
+        country = Country.objects.create(title="Testland")
+        bread = self.make_bread("gf-meta-no", origin=country)
+        response = self.client.get(bread.url)
+        self.assertContains(response, "Testland")
+        self.assertNotContains(response, "Gluten free")
 
     # AC-7
     def test_ac7_makemigrations_check_detects_no_changes(self):
