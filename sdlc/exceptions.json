@@ -1,0 +1,41 @@
+{
+  "run_id": "92082fcb-2507-4abe-a1a7-255559796771",
+  "created": "2026-12-11T14:24:24.823428+00:00",
+  "exceptions": [
+    {
+      "stage": "code_review",
+      "class": "rejected",
+      "detail": "Code review not APPROVED after all retries (sdlc/code-review.md)"
+    },
+    {
+      "stage": "qa",
+      "class": "rejected",
+      "detail": "QA review not APPROVED after all retries (sdlc/qa-review.md)"
+    },
+    {
+      "stage": "coder",
+      "class": "validation_gate_failed",
+      "detail": "uv run ruff check . exit 2; uv run ruff format --check . exit 2; uv run ./manage.py check exit 1; uv run ./manage.py makemigrations --check --noinput exit 1"
+    },
+    {
+      "stage": "coder",
+      "class": "validation_gate_failed",
+      "detail": "uv run ruff check . exit 2; uv run ruff format --check . exit 2; uv run ./manage.py check exit 1; uv run ./manage.py makemigrations --check --noinput exit 1"
+    },
+    {
+      "stage": "code_reviewer",
+      "class": "loop_exhausted",
+      "detail": "coder_loop exhausted after 2 attempts (code_reviewer still 'rejected'); continuing to 'approved' with the finding recorded"
+    },
+    {
+      "stage": "qa",
+      "class": "loop_exhausted",
+      "detail": "qa_loop exhausted after 2 attempts (qa still 'rejected'); continuing to 'approved' with the finding recorded"
+    },
+    {
+      "stage": "traceability",
+      "class": "criteria_uncovered",
+      "detail": "not covered by any probe or test: AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7"
+    }
+  ]
+}

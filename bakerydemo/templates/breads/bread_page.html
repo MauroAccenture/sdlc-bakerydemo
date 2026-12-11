@@ -32,6 +32,10 @@
                                 <p class="bread-detail__meta-title">Type</p>
                                 <p class="bread-detail__meta-content">{{ page.bread_type }}</p>
                             {% endif %}
+                            {% if page.gluten_free %}
+                                <p class="bread-detail__meta-title">Gluten free</p>
+                                <p class="bread-detail__meta-content">Yes</p>
+                            {% endif %}
                             {% with ingredients=page.ordered_ingredients %}
                                 {% if ingredients %}
                                     <p class="bread-detail__meta-title">Ingredients</p>

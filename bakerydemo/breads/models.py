@@ -150,6 +150,7 @@ class BreadPage(Page):
         related_name="+",
     )
     ingredients = ParentalManyToManyField("BreadIngredient", blank=True)
+    gluten_free = models.BooleanField(default=False)
 
     content_panels = Page.content_panels + [
         FieldPanel("introduction"),
@@ -157,6 +158,7 @@ class BreadPage(Page):
         FieldPanel("body"),
         FieldPanel("origin"),
         FieldPanel("bread_type"),
+        FieldPanel("gluten_free"),
         MultiFieldPanel(
             [
                 FieldPanel(
@@ -182,6 +184,7 @@ class BreadPage(Page):
         APIField("body"),
         APIField("origin"),
         APIField("bread_type"),
+        APIField("gluten_free"),
         APIField("ingredients"),
         APIField(
             "image_hero",
