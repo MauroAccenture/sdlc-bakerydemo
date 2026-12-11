@@ -5,9 +5,9 @@ setup:
 gate:
   - "uv run ruff check ."
   - "uv run ruff format --check ."
-  - "uv run ./manage.py check"
-  - "uv run ./manage.py makemigrations --check --noinput"
-test: "env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run ./manage.py test"
+  - "uv run python manage.py check"
+  - "uv run python manage.py makemigrations --check --noinput"
+test: "env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run python manage.py test"
 runtime_check:
   setup:
     - "uv run ./manage.py migrate --noinput"
