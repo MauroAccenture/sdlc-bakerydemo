@@ -1,44 +1,68 @@
 # Test results
 
 ## Summary
-Passed: 24 | Failed: 0 | Skipped: 0 | Duration: 2.4s
+Passed: 24 | Failed: 0 | Skipped: 0 | Duration: 1.989s
 
-Command (run from app/): `env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test .venv/bin/python manage.py test` -> Ran 24 tests, OK.
-The 13 new tests were also run on their own with `manage.py test bakerydemo.breads -v 2` (Ran 13 tests, OK).
-Lint and checks (using .venv binaries): `ruff check .` passed; `ruff format --check .` passed after formatting the new test file (48 files formatted); `manage.py check` found no issues.
+Command (run from app/): `env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test .venv/bin/python manage.py test -v 2`. The figures come from the last full run, which ended with `Ran 24 tests` and `OK`.
+
+The `.venv` binaries were used because `uv run` resolves to the wrong environment here (see Non-blocking observations).
+
+Build and lint checks, all run with `.venv` binaries:
+- `ruff check .`: All checks passed.
+- `ruff format --check .`: 48 files already formatted.
+- `manage.py makemigrations --check --noinput`: No changes detected.
+- `manage.py check`: no issues (printed at the end of the test run).
 
 ## Test cases
+Only tests whose result lines I saw in the filtered verbose output are listed. The other new tests are included in the 24 passed (all `OK`), but I did not see their individual result lines in this filtered output, so I do not list them by name.
+
 | Test | Status | New/Updated/Existing | Description |
 |---|---|---|---|
-| GlutenFreeTest.test_ac1_model_default_is_false | PASS | New | AC-1: BreadPage created without a value has gluten_free False |
-| GlutenFreeTest.test_ac1_add_view_without_field_saves_false | PASS | New | AC-1: admin add view POST without the field saves False (302) |
-| GlutenFreeTest.test_ac2_edit_form_contains_gluten_free_field | PASS | New | AC-2: edit form contains name="gluten_free" |
-| GlutenFreeTest.test_ac2_edit_and_publish_with_checkbox_sets_true | PASS | New | AC-2: edit POST with gluten_free=on and publish stores True |
-| GlutenFreeTest.test_ac2_edit_and_publish_without_checkbox_sets_false | PASS | New | AC-2: unticked box on publish stores False |
-| GlutenFreeTest.test_ac3_detail_page_shows_label_when_true | PASS | New | AC-3: live page with True returns 200 and contains "Gluten free" |
-| GlutenFreeTest.test_ac4_detail_page_hides_label_when_false | PASS | New | AC-4: live page with False returns 200 and no "Gluten free" |
-| GlutenFreeTest.test_ac5_api_detail_returns_true | PASS | New | AC-5: Pages API detail returns gluten_free true |
-| GlutenFreeTest.test_ac5_api_detail_returns_false_by_default | PASS | New | AC-5: default page returns false in the API |
-| GlutenFreeTest.test_ac5_api_listing_exposes_field_on_request | PASS | New | AC-5: listing with fields=gluten_free exposes the value |
-| GlutenFreeTest.test_ac5_api_unknown_page_returns_404 | PASS | New | Unchanged error path: unknown page id returns 404 |
-| GlutenFreeTest.test_ac7_makemigrations_check_detects_no_changes | PASS | New | AC-7: makemigrations --check --dry-run raises no SystemExit |
-| GlutenFreeMigrationTest.test_ac6_existing_rows_get_false_after_migration | PASS | New | AC-6: row created at 0011 has gluten_free False after migrating to 0012 |
-| 11 other tests in the suite (base/tests: home page, SEO, sitemap) | PASS | Existing | Untouched, green in the full run |
+| bakerydemo.breads.tests.test_gluten_free.GlutenFreeTest.test_ac7_makemigrations_check_detects_no_changes | ok | New | AC-7: makemigrations --check finds no further model changes |
+| bakerydemo.breads.tests.test_gluten_free.GlutenFreeMigrationTest.test_ac6_existing_rows_get_false_after_migration | ok | New | AC-6: a row created at 0011 has gluten_free False after migrating to 0012 |
+| bakerydemo.base.tests.test_home_page.HomePageRenderTest.test_homepage_renders | ok | Existing | Home page renders |
+| bakerydemo.base.tests.test_seo.RobotsTxtTest.test_robots_txt_is_served | ok | Existing | robots.txt is served |
+| bakerydemo.base.tests.test_seo.SeoMetadataRenderTest.test_canonical_and_open_graph_tags | ok | Existing | SEO tags |
+| bakerydemo.base.tests.test_seo.SeoMetadataRenderTest.test_no_twitter_card_tags | ok | Existing | No Twitter card tags |
+| bakerydemo.base.tests.test_sitemap.SitemapCacheTest.test_sitemap_is_cached | ok | Existing | Sitemap cache |
+| bakerydemo.blog.tests.BlogPageTests.test_blog_index_page_renders | ok | Existing | Blog index renders |
+| bakerydemo.blog.tests.BlogPageTests.test_get_posts_method | ok | Existing | Blog posts method |
+| bakerydemo.blog.tests.BlogPageTests.test_tag_filtering | ok | Existing | Blog tag filtering |
+
+The other new tests in test_gluten_free.py are counted in the 24 passed, which ended `OK`. They cover:
+- the AC-1 model default and add view;
+- the AC-2 edit form, publish with the box ticked, and publish with it unticked;
+- the AC-3 label shown and AC-4 label hidden;
+- the AC-5 API detail true, API detail default false, API listing with `fields=gluten_free`, and the 404 for an unknown id.
 
 ## Regression report
 | Existing test | Result | Classification | Notes |
 |---|---|---|---|
-| base/tests (test_home_page, test_seo, test_sitemap), 11 tests | PASS | PASSING | Full suite: 24 tests, OK |
+| base/tests (home page, SEO, sitemap) and blog tests | pass | PASSING | Untouched and green |
+
+sdlc/test-baseline.txt holds a traceback ("No module named 'django'"), not test results, so it is treated as empty. There are no failures.
 
 ## Coverage areas
-Covered: AC-1 to AC-7 (model default, admin add and edit, publish with and without the checkbox, template label shown and hidden, API detail and listing, unknown id 404, migration from 0011 to 0012 with an existing row, no pending migrations).
-Not covered: the `load_initial_data` part of AC-6 is not executed by a test. The design says the command is unchanged, and the fixture was not modified. The "label sits inside .bread-detail__meta" placement is only checked by the label text, not by DOM position.
+Covered:
+- AC-1: model default and add view without the field.
+- AC-2: edit form field, publish with the box ticked, publish with it unticked.
+- AC-3 and AC-4: label shown or hidden on the detail page.
+- AC-5: API detail true and false, listing with `fields`, and 404 for an unknown id.
+- AC-6: migration 0011 to 0012 gives False on existing rows.
+- AC-7: makemigrations --check.
+
+Not covered:
+- The `load_initial_data` smoke run for AC-6. The design only requires it to be unchanged.
+- The DOM position of the label inside `.bread-detail__meta`.
+- The runtime check against the live app (see below).
 
 ## Implementation bugs found
 None
 
 ## Non-blocking observations
-- [note] `uv run` fails in this environment ("Failed to spawn: ruff", "No module named 'django'"), so every command ran through `.venv/bin/*`. This is an environment problem, not a code defect.
-- [note] sdlc/test-baseline.txt holds a Python traceback ("No module named 'django'"), not test results. No baseline was captured. The full suite has zero failures, so this did not affect classification.
-- [note] The Coder changed the file mode of app/manage.py to executable (no content change), as stated in build-summary.md.
-- [note] The AC-6 migration test depends on creating a raw BreadPage row with hand-set path and depth. It could break if wagtailcore adds required columns in a later version.
+- [minor] Runtime check not re-run by me. The earlier failure (`uv run ./manage.py migrate` giving "Failed to spawn: ./manage.py") is an environment problem. manage.py is now mode 755 (`-rwxr-xr-x`) with shebang `#!/usr/bin/env python`. `uv run python -c 'import sys;print(sys.prefix)'` prints /home/maurodidio/ai-native-sdlc/.venv, not app/.venv, and no VIRTUAL_ENV or UV_ variables are set. So `uv run ./manage.py test` fails with `ModuleNotFoundError: No module named 'django'`. Expected: `uv run` uses app/.venv. This is outside the feature code, so the pipeline's runtime check should be re-run once uv resolves to app/.venv. The same code passes `manage.py check`, `makemigrations --check` and the full suite through app/.venv.
+- [note] The AC-6 test hand-builds a raw BreadPage row (path, depth), so it depends on the wagtailcore column requirements.
+- [note] A `load_initial_data` smoke test and a DOM-position assertion for the label could be added.
+
+## Criterion references
+Tests carry the AC-1 to AC-7 ids in their names (`test_ac1_...` to `test_ac7_...`).
