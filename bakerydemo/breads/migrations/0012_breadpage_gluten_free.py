@@ -1,0 +1,15 @@
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+    dependencies = [
+        ("breads", "0011_alter_breadpage_body"),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name="breadpage",
+            name="gluten_free",
+            field=models.BooleanField(default=False),
+        ),
+    ]
