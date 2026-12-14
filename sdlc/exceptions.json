@@ -1,0 +1,11 @@
+{
+  "run_id": "15b3f467-d887-4354-b7f6-299ebb6a9e4c",
+  "created": "2026-12-14T15:39:56.884507+00:00",
+  "exceptions": [
+    {
+      "stage": "traceability",
+      "class": "criteria_uncovered",
+      "detail": "not covered by any probe or test: AC-1, AC-2, AC-3"
+    }
+  ]
+}
