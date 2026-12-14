@@ -1,0 +1,16 @@
+{
+  "deliverables": [
+    {
+      "path": "bakerydemo/templates/breads/bread_page.html",
+      "type": "MODIFY",
+      "description": "Render the Gluten free title and Yes/false value unconditionally.",
+      "agent": "Coder"
+    },
+    {
+      "path": "bakerydemo/breads/tests/test_gluten_free.py",
+      "type": "MODIFY",
+      "description": "Replace the label-absent-when-false test and add tests for always-visible Yes/false and unchanged index page.",
+      "agent": "Tester"
+    }
+  ]
+}

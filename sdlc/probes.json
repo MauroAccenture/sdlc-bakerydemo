@@ -1,0 +1,11 @@
+{
+  "probes": [
+    {
+      "id": "breads-index-renders",
+      "criterion_id": "AC-4",
+      "method": "GET",
+      "path": "/breads/",
+      "expect_status": [200, 404]
+    }
+  ]
+}
