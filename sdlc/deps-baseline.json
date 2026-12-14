@@ -1,0 +1,16 @@
+{
+  "vulnerable": [],
+  "licensed": [],
+  "baseline_command": "env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run python manage.py test",
+  "setup": [
+    {
+      "command": "uv venv",
+      "exit_code": 0
+    },
+    {
+      "command": "uv pip install -r requirements/development.txt",
+      "exit_code": 0
+    }
+  ],
+  "baseline_exit_code": 1
+}
