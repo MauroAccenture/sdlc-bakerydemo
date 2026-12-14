@@ -1,0 +1,32 @@
+[
+  {
+    "criterion": "AC-1",
+    "text": "Given a bread page with gluten_free set to True, When its detail page is rendered, Then the page shows the \"Gluten free\" title followed by the value \"Yes\".",
+    "probes": [],
+    "tests": [],
+    "status": "UNCOVERED"
+  },
+  {
+    "criterion": "AC-2",
+    "text": "Given a bread page with gluten_free explicitly set to False, When its detail page is rendered, Then the page shows the \"Gluten free\" title followed by the value \"false\".",
+    "probes": [],
+    "tests": [],
+    "status": "UNCOVERED"
+  },
+  {
+    "criterion": "AC-3",
+    "text": "Given a bread page created without touching the gluten-free tick (stored default False), When its detail page is rendered, Then the page shows the \"Gluten free\" title followed by the value \"false\".",
+    "probes": [],
+    "tests": [],
+    "status": "UNCOVERED"
+  },
+  {
+    "criterion": "AC-4",
+    "text": "Given any bread page, When the breads index page is rendered, Then its output is unchanged by this story.",
+    "probes": [
+      "breads-index-renders"
+    ],
+    "tests": [],
+    "status": "verified"
+  }
+]
