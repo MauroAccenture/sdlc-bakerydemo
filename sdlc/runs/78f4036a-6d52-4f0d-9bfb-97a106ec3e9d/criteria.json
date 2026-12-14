@@ -1,0 +1,30 @@
+[
+  {
+    "id": "AC-1",
+    "text": "Given a new bread page is created in the editor and the gluten free option is left untouched, When it is saved, Then `gluten_free` is False."
+  },
+  {
+    "id": "AC-2",
+    "text": "Given an editor is on the bread page edit form, When they tick \"Gluten free\" and publish, Then the stored page has `gluten_free` set to True."
+  },
+  {
+    "id": "AC-3",
+    "text": "Given a live bread page with `gluten_free` True, When its detail page is requested, Then the metadata block shows a \"Gluten free\" label."
+  },
+  {
+    "id": "AC-4",
+    "text": "Given a live bread page with `gluten_free` False, When its detail page is requested, Then no \"Gluten free\" label is rendered."
+  },
+  {
+    "id": "AC-5",
+    "text": "Given a live bread page with `gluten_free` True, When the Pages API detail endpoint is requested, Then the JSON response includes `\"gluten_free\": true`."
+  },
+  {
+    "id": "AC-6",
+    "text": "Given bread pages that existed before the migration, When the migration is applied, Then their `gluten_free` value is False and the demo data loads without error."
+  },
+  {
+    "id": "AC-7",
+    "text": "Given the migration is applied, When `makemigrations --check` runs, Then no further model changes are detected."
+  }
+]
