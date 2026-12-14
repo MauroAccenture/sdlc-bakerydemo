@@ -1,17 +1,17 @@
 # Build summary
 
 ## Summary
-Added a `gluten_free` BooleanField (default False) to `BreadPage`, with an editor `FieldPanel` after `bread_type` and a read-only `APIField` after `bread_type`. Added the additive migration `0012_breadpage_gluten_free`. The bread detail template shows a "Gluten free / Yes" entry in the `.bread-detail__meta` block when the flag is true. It uses only existing CSS classes.
+Added a `gluten_free` BooleanField (default False) to `BreadPage`, with an editor `FieldPanel` after `bread_type` and a read-only `APIField` after `bread_type`. Added additive migration 0012 depending on `0011_alter_breadpage_body`. The bread detail template shows a "Gluten free / Yes" entry in `.bread-detail__meta` only when the field is true, using existing CSS classes.
 
 ## Files changed
 | file | action | description |
 |---|---|---|
-| bakerydemo/breads/models.py | modify | `gluten_free` field, `FieldPanel("gluten_free")`, `APIField("gluten_free")` |
-| bakerydemo/breads/migrations/0012_breadpage_gluten_free.py | create | `AddField` migration, depends on `0011_alter_breadpage_body`, help_text identical to the model |
-| bakerydemo/templates/breads/bread_page.html | modify | conditional "Gluten free" meta title and content after the bread type block |
+| bakerydemo/breads/models.py | modify | `gluten_free` field, `FieldPanel`, `APIField` |
+| bakerydemo/breads/migrations/0012_breadpage_gluten_free.py | create | `AddField` migration, help_text identical to the model |
+| bakerydemo/templates/breads/bread_page.html | modify | Conditional Gluten free label between Type and Ingredients |
 
 ## Files not changed
-- bakerydemo/breads/tests/__init__.py and bakerydemo/breads/tests/test_gluten_free.py: test files belong to the Tester agent and were not written.
+None. Test files in the design table (`bakerydemo/breads/tests/*`) belong to the Tester and were not written.
 
 ## Unplanned file changes
 None.
@@ -23,14 +23,8 @@ None.
 None.
 
 ## Assumptions made
-- The API route is `/api/v2/pages/`. This is confirmed by `path("api/v2/", api_router.urls)` in bakerydemo/urls.py and the `pages` endpoint registered in bakerydemo/api.py.
-- Migration written by hand to match the design. Verification: `makemigrations --check --dry-run` reports "No changes detected".
-- Guidelines: the design recorded none found. I did not run extra restricted searches, so no rule ids were applied.
-- The pipeline `uv run` commands failed in this environment (ruff and django not found), so I used `.venv/bin` binaries instead.
-
-## Verification
-- `ruff check`: passed.
-- `ruff format --check`: passed.
-- `manage.py check`: no issues.
-- `makemigrations --check --dry-run`: no changes detected.
-- Targeted tests: none run. Test files are written by the Tester and do not exist yet.
+- Verification used the project venv interpreter directly (`.venv/bin/python`, `.venv/bin/ruff`) in `app/`: `ruff check` passed, `ruff format --check` passed (46 files formatted), `manage.py check` found no issues, and `makemigrations --check --noinput` reported no changes. Django 6.0.11 is installed in that venv.
+- The earlier failures (`uv run` could not spawn ruff, and `ModuleNotFoundError: No module named 'django'`) come from the environment. `uv run` did not resolve the project `.venv`. The code is not the cause. The runtime check should use the `.venv` interpreter or re-run `uv pip install -r requirements/development.txt` in `app/`.
+- `search_restricted` was run ("migration, model field and template guidelines") and returned no results, so no company guideline rule ids were applied.
+- No targeted tests were run because the breads test package is created by the Tester.
+- The migration was written by hand. `makemigrations --check` confirms it matches the model.
