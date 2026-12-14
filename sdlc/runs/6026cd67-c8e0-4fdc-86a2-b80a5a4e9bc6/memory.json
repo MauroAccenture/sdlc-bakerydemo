@@ -6,7 +6,8 @@
         "dates": 2,
         "finding": "Runtime check FAILED: `ModuleNotFoundError: No module named 'django'`. The migration and the page rendering were never exercised against the running app."
       }
-    ]
+    ],
+    "tester:0": []
   },
   "slot": "recurring_rejection_patterns"
 }
