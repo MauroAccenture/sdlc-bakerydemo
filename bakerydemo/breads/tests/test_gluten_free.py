@@ -1,9 +1,12 @@
+import os
+
 from django import forms
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from wagtail.models import Page, Site
 from wagtail.test.utils import WagtailPageTestCase
@@ -135,6 +138,20 @@ class GlutenFreeApiTest(GlutenFreeTestBase):
         self.assertEqual(self.client.patch(url, {"gluten_free": True}).status_code, 405)
         page.refresh_from_db()
         self.assertFalse(page.gluten_free)
+
+
+class GlutenFreeDemoDataTest(TestCase):
+    def test_ac6_demo_fixture_loads_and_bread_pages_default_to_false(self):
+        fixture_file = os.path.join(
+            settings.PROJECT_DIR, "base", "fixtures", "bakerydemo.json"
+        )
+        # Same clean-up as the load_initial_data command performs before loaddata.
+        Site.objects.filter(hostname="localhost").delete()
+        Page.objects.filter(title="Welcome to your new Wagtail site!").delete()
+        call_command("loaddata", fixture_file, verbosity=0)
+        breads = BreadPage.objects.all()
+        self.assertTrue(breads.exists())
+        self.assertFalse(breads.filter(gluten_free=True).exists())
 
 
 class GlutenFreeMigrationTest(TransactionTestCase):
