@@ -1,0 +1,10 @@
+{
+  "probes": [
+    {"id": "cart-page-empty", "criterion_id": "AC-5", "method": "GET", "path": "/cart/", "expect_status": 200},
+    {"id": "home-has-header-cart", "criterion_id": "AC-1", "method": "GET", "path": "/", "expect_status": 200},
+    {"id": "add-requires-post", "criterion_id": "AC-1", "method": "GET", "path": "/cart/add/1/", "expect_status": 405},
+    {"id": "update-requires-post", "criterion_id": "AC-3", "method": "GET", "path": "/cart/update/1/", "expect_status": 405},
+    {"id": "remove-requires-post", "criterion_id": "AC-3", "method": "GET", "path": "/cart/remove/1/", "expect_status": 405},
+    {"id": "checkout-page", "criterion_id": "AC-3", "method": "GET", "path": "/cart/checkout/", "expect_status": 200}
+  ]
+}
