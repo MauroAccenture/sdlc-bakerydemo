@@ -1,29 +1,30 @@
-# Mock PayPal payment method
+# Order management in the Wagtail admin
 
 ### Goal
 
-Selecting PayPal at checkout runs a mocked payment flow so the end-to-end journey can be demonstrated without a real PayPal integration.
+Staff can review, search and update the status of customer orders from the Wagtail admin.
 
 ### Scope
 
-- When the visitor selects PayPal and submits checkout, a mock payment service returns a successful payment result with a generated transaction reference.
-- The payment step sits behind a small payment-provider interface so a real PayPal provider can replace the mock later.
-- The mock result is stored with the order as payment status and reference.
+- Register Order as a Wagtail snippet or ModelAdmin-style viewset with list view, search by order number and billing email, and filter by status and created date.
+- Order detail view showing billing and delivery details, items, totals, payment method and payment reference.
+- Staff can change order status through a defined set: new, paid, preparing, delivered, cancelled.
 
 ### Constraints
 
-- No call to any external PayPal API and no PayPal credentials are required.
-- The mock must be clearly labelled as mock in code and in the order record.
-- Code references: new module under bakerydemo/ (for example bakerydemo/payments/); the checkout view from the checkout story.
+- Only users with admin or order permissions can access the order views.
+- Status changes are recorded with the time of change.
+- Code references: follow the pattern in bakerydemo/breads/wagtail_hooks.py (SnippetViewSet with filterset_class).
 
 ### Acceptance criteria
 
-- AC-1: Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made.
-- AC-2: Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order.
-- AC-3: Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view.
-- AC-4: Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock).
+- AC-1: Given orders exist, When a staff user opens the orders listing in the admin, Then orders are listed with order number, date, total and status.
+- AC-2: Given an order, When staff search by its order number, Then only that order is returned.
+- AC-3: Given an order in status new, When staff change the status to preparing, Then the new status is saved and the change time is recorded.
+- AC-4: Given a user without order permissions, When they open the orders admin, Then access is denied.
+- AC-5: Given an order, When staff open its detail view, Then billing, delivery, items, totals and payment reference are displayed.
 
 ### Non-goals
 
-- Real PayPal sandbox or production integration.
-- Refunds, partial payments or webhooks.
+- Customer-facing order history or login.
+- Shipping label or invoice generation.
