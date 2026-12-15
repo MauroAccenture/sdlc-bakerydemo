@@ -39,15 +39,13 @@ GET http://127.0.0.1:8100/cart/confirmation/BK-NOSUCH99/ → HTTP 200, expected 
 
 ## Service log head: web
 ```
-[15/Dec/2026 14:41:27] "GET / HTTP/1.1" 200 36668
-[15/Dec/2026 14:41:27] "GET /cart/confirmation/BK-NOSUCH99/ HTTP/1.1" 302 0
-[15/Dec/2026 14:41:27] "GET / HTTP/1.1" 200 36668
+[15/Dec/2026 14:43:10] "GET / HTTP/1.1" 200 36668
+[15/Dec/2026 14:43:10] "GET /cart/confirmation/BK-NOSUCH99/ HTTP/1.1" 302 0
 ```
 
 ## Service log tails
 ### web
 ```
-[15/Dec/2026 14:41:27] "GET / HTTP/1.1" 200 36668
-[15/Dec/2026 14:41:27] "GET /cart/confirmation/BK-NOSUCH99/ HTTP/1.1" 302 0
-[15/Dec/2026 14:41:27] "GET / HTTP/1.1" 200 36668
+[15/Dec/2026 14:43:10] "GET / HTTP/1.1" 200 36668
+[15/Dec/2026 14:43:10] "GET /cart/confirmation/BK-NOSUCH99/ HTTP/1.1" 302 0
 ```
