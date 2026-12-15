@@ -1,34 +1,29 @@
 # Build summary
 
 ## Summary
-Added the `bakerydemo.orders` app with `Order` and `OrderItem` models (price snapshots, generated `BK-` order numbers). `checkout_view` now saves the order and its items in one `transaction.atomic()` block. It calls `Cart.clear()` only after the commit, stores the order number in the session and redirects to a session-gated confirmation page. The old `cart.Order` model was removed with the `cart/0002_delete_order` migration, and the Wagtail admin `OrderViewSet` now points at `orders.Order`. `cart/models.py` was edited with a targeted `edit_file` replacement (the previous full rewrite was reverted).
+Added the `bakerydemo.orders` app with `Order` and `OrderItem` models (price snapshots, generated `BK-` order numbers). Checkout saves the order and its items in one transaction, clears the session cart only after the commit, stores the order number in the session and redirects to a session-gated confirmation page. The old `cart.Order` model is removed (migration `cart/0002_delete_order`) and the admin viewset now points at `orders.Order`.
 
-The last verification gave these results:
-- `ruff check` and `ruff format --check` passed.
-- `makemigrations --check` reported no changes.
-- The targeted tests for `bakerydemo.cart` and `bakerydemo.orders` ran 106 tests and passed (1 expected failure).
-
-The earlier makemigrations failure ("Create model Order" in cart 0003) happened because the pipeline had restored `cart/models.py` while migration 0002 existed. Removing the model again fixed it.
+On this retry, `cart/models.py` was reduced to a docstring with `edit_file()`. Earlier, the old `Order` model was still on disk, which made `makemigrations --check` report a new `cart/0003_initial`. After the fix, `makemigrations --check` reports "No changes detected", `ruff check` passes and `ruff format --check` passes.
 
 ## Files changed
-| file | action | description |
+| File | Action | Description |
 |---|---|---|
 | bakerydemo/orders/__init__.py | create | package marker |
-| bakerydemo/orders/apps.py | create | `OrdersConfig` |
-| bakerydemo/orders/models.py | create | `Order`, `OrderItem`, order number generation |
+| bakerydemo/orders/apps.py | create | OrdersConfig |
+| bakerydemo/orders/models.py | create | Order, OrderItem, order number generation |
 | bakerydemo/orders/migrations/__init__.py | create | package marker |
-| bakerydemo/orders/migrations/0001_initial.py | create | creates both tables |
-| bakerydemo/settings/base.py | modify | registers `bakerydemo.orders` |
-| bakerydemo/cart/models.py | modify | removed `Order`, module docstring only |
-| bakerydemo/cart/migrations/0002_delete_order.py | create | drops the old table |
-| bakerydemo/cart/session_cart.py | modify | added `Cart.clear()` |
-| bakerydemo/cart/views.py | modify | atomic save, clear after commit, redirect, `order_confirmation_view` |
-| bakerydemo/cart/urls.py | modify | added `order_confirmation` route |
-| bakerydemo/cart/wagtail_hooks.py | modify | imports `Order` from orders, shows order number and status |
+| bakerydemo/orders/migrations/0001_initial.py | create | initial migration |
+| bakerydemo/settings/base.py | modify | registered bakerydemo.orders |
+| bakerydemo/cart/models.py | modify | removed old Order, docstring only |
+| bakerydemo/cart/migrations/0002_delete_order.py | create | drops cart Order |
+| bakerydemo/cart/session_cart.py | modify | added Cart.clear() |
+| bakerydemo/cart/views.py | modify | atomic save, clear after commit, redirect, confirmation view |
+| bakerydemo/cart/urls.py | modify | order_confirmation route |
+| bakerydemo/cart/wagtail_hooks.py | modify | uses orders.Order, shows order_number and status |
 | bakerydemo/templates/cart/order_confirmation.html | create | confirmation page |
 
 ## Files not changed
-None. Test files are left to the Tester agent.
+None of the design's 3b candidates were edited by the Coder. Test files belong to the Tester.
 
 ## Unplanned file changes
 None.
@@ -40,6 +35,5 @@ None.
 None.
 
 ## Assumptions made
-- The old `cart_order` data is dropped (demo data).
-- The runtime-check failure on `/cart/confirmation/BK-NOSUCH99/` looks like a probe that followed the redirect. The application returns 302 for an unknown order, as the service log shows. It needs a re-run with redirects not followed.
-- The guideline search found no applicable documents, per design section 11.
+- The old `cart_order` rows are discarded (demo data), as in the design.
+- The confirmation page links home with a literal `/`.
