@@ -5,6 +5,12 @@
         "dates": 2,
         "finding": "Runtime check FAILED: `ModuleNotFoundError: No module named 'django'`. The migration and the page rendering were never exercised against the running app."
       }
+    ],
+    "coder:1": [
+      {
+        "dates": 3,
+        "finding": "Runtime check FAILED: GET /cart/confirmation/BK-NOSUCH99/ -> HTTP 200, expected [302]. The server log shows a 302 followed by GET / 200, so the probe probably followed the redirect."
+      }
     ]
   },
   "slot": "recurring_rejection_patterns"
