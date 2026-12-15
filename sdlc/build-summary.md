@@ -1,17 +1,15 @@
 # Build summary
 
 ## Summary
-Added a non-nullable `gluten_free` BooleanField (default False) to `BreadPage`, exposed it in the editor (`FieldPanel`) and read-only in the Pages API v2 (`APIField`), and rendered a "Gluten free / Yes" label in the `.bread-detail__meta` block of the bread detail template only when true. Added the additive migration 0012.
+The bread detail template now renders the "Gluten free" title and its value unconditionally. The value is "Yes" when `page.gluten_free` is true and the literal text "false" otherwise. The change keeps both existing CSS classes, the 4-space djhtml indentation and the position after `bread_type`, before ingredients. No model, migration, API or index template change.
 
 ## Files changed
 | File | Action | Description |
 |---|---|---|
-| bakerydemo/breads/models.py | modify | Added `gluten_free` field, `FieldPanel("gluten_free")` after bread_type, `APIField("gluten_free")` after bread_type |
-| bakerydemo/breads/migrations/0012_breadpage_gluten_free.py | create | AddField migration depending on 0011_alter_breadpage_body |
-| bakerydemo/templates/breads/bread_page.html | modify | Conditional label (meta-title "Gluten free" + meta-content "Yes") before the ingredients block |
+| bakerydemo/templates/breads/bread_page.html | modify | Removed the `{% if page.gluten_free %}` wrapper; the title is always shown and the content is `{% if page.gluten_free %}Yes{% else %}false{% endif %}`. |
 
 ## Files not changed
-- bakerydemo/breads/tests/__init__.py and bakerydemo/breads/tests/test_gluten_free.py: test files belong to the Tester agent.
+- bakerydemo/breads/tests/test_gluten_free.py: test files belong to the Tester agent. The design requires replacing `GlutenFreeDisplayTest.test_ac4_label_absent_when_false`, which asserts the old behaviour and will now fail. It must also gain tests for "Yes", the explicit-False and default "false" cases, and the index page not containing "Gluten free". The Tester must make these updates.
 
 ## Unplanned file changes
 None.
@@ -23,6 +21,6 @@ None.
 None.
 
 ## Assumptions made
-- Migration was hand-written to match the model exactly (no spurious `body` AlterField); `makemigrations --check --dry-run` reports no changes.
-- Verification run: `ruff check`, `ruff format --check`, `manage.py check` and `makemigrations --check` all clean. No targeted tests were run because no test files exist for this change (Tester owns them).
-- No company guidelines were found (design section 11); none applied.
+- Lowercase "false" is intentional, per the design.
+- Because the test file is left to the Tester, the targeted test run was not performed. The old AC-4 test is known to contradict the new behaviour.
+- No company guidelines were found by the design, so none were applied.

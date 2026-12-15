@@ -1,5 +1,5 @@
 {
   "probes": {
-    "pages-api-bread-gluten-free-field": true
+    "breads-index-renders": true
   }
 }

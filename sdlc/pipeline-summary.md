@@ -1,22 +1,22 @@
-## 🤖 AI-generated feature: Mark bread pages as gluten free
+## 🤖 AI-generated feature: Always show the gluten-free attribute on bread detail pages
 
 ### Design
-I designed "Mark bread pages as gluten free" and wrote sdlc/design.md, sdlc/deliverables.json and sdlc/probes.json (the write_file results confirmed all three). Nothing has been run or tested.
+I designed an unconditional "Gluten free" title with a "Yes" or "false" value for `bread_page.html`, and wrote `sdlc/design.md`, `sdlc/deliverables.json` and `sdlc/probes.json`. The design also replaces the old test in `test_gluten_free.py` that asserts the label is absent when false, and adds tests
 
 ### Implementation
 Build summary
 
 ### Code review
-⏭️ skipped
+✅ approved
 
 ### Tests
-I wrote the gluten free tests and ran them. All 31 tests in the full suite pass: the 11 existing tests and 20 new ones. I did not run the runtime probes from `sdlc/probes.json`, so nothing was checked against a running server.
+I updated `bakerydemo/breads/tests/test_gluten_free.py` and ran the tests. The full suite passed: 35 tests, 0 failures. `sdlc/test-results.md` is written.
 
 ### QA
 ✅ approved
 
 ### Cost
-Model spend for this run: $2.3147 of $5.00 budget (ModelGateway ledger).
+Model spend for this run: $2.0660 of $5.00 budget (ModelGateway ledger).
 
 ---
 See `sdlc/` for full agent reports.
@@ -25,15 +25,12 @@ See `sdlc/` for full agent reports.
 
 | Criterion | Probe(s) | Test file(s) | Status |
 |---|---|---|---|
-| **AC-1** Given a new bread page is created in the editor and the gluten free option is le | - | - | UNCOVERED |
-| **AC-2** Given an editor is on the bread page edit form, When they tick "Gluten free" and | - | - | UNCOVERED |
-| **AC-3** Given a live bread page with `gluten_free` True, When its detail page is request | - | - | UNCOVERED |
-| **AC-4** Given a live bread page with `gluten_free` False, When its detail page is reques | - | - | UNCOVERED |
-| **AC-5** Given a live bread page with `gluten_free` True, When the Pages API detail endpo | pages-api-bread-gluten-free-field | - | verified |
-| **AC-6** Given bread pages that existed before the migration, When the migration is appli | - | - | UNCOVERED |
-| **AC-7** Given the migration is applied, When `makemigrations --check` runs, Then no furt | - | - | UNCOVERED |
+| **AC-1** Given a bread page with gluten_free set to True, When its detail page is rendere | - | - | UNCOVERED |
+| **AC-2** Given a bread page with gluten_free explicitly set to False, When its detail pag | - | - | UNCOVERED |
+| **AC-3** Given a bread page created without touching the gluten-free tick (stored default | - | - | UNCOVERED |
+| **AC-4** Given any bread page, When the breads index page is rendered, Then its output is | breads-index-renders | - | verified |
 
-⚠️ Not covered by any probe or test: AC-1, AC-2, AC-3, AC-4, AC-6, AC-7.
+⚠️ Not covered by any probe or test: AC-1, AC-2, AC-3.
 
 Test-linked criteria pass or fail with the suite: PASS
 
@@ -42,5 +39,4 @@ Test-linked criteria pass or fail with the suite: PASS
 
 The pipeline did not resolve the following findings. Do not merge without review.
 
-- **code_review** (rejected): Code review not APPROVED after all retries (sdlc/code-review.md)
-- **traceability** (criteria_uncovered): not covered by any probe or test: AC-1, AC-2, AC-3, AC-4, AC-6, AC-7
+- **traceability** (criteria_uncovered): not covered by any probe or test: AC-1, AC-2, AC-3

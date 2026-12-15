@@ -4,49 +4,45 @@
 APPROVED
 
 ## Regression verdict
-CLEAN - no regressions. The 11 existing tests pass, and the baseline (sdlc/test-baseline.txt) was also all green. There are no pre-existing failures.
+CLEAN - no regressions
+
+The full suite ran 35 tests with 0 failures. The baseline (sdlc/test-baseline.txt) shows an OK run of 31 tests, so there are no pre-existing failures. The only existing test that changed is `test_ac4_label_absent_when_false`. The design mandated its replacement because it asserted the old behaviour, so it is classified UPDATED, not REGRESSION.
 
 ## Coverage audit
-sdlc/code-review.md does not exist, so the Regression risk areas could not be cross-referenced. This is recorded as an informational gap. Design section 7 was not visible to me, so the error cases below come from the testing strategy in section 8. I also could not see the end of the migration test file because the read was truncated. I relied on the Tester's report for those two tests.
-
 | Endpoint / scenario | Tested? | Test name |
 |---|---|---|
-| Model default False (AC-1, AC-6) | Yes | GlutenFreeModelTest.test_ac1_default_is_false_when_not_set; test_ac1_field_default_is_false_and_not_nullable |
-| True value persists (AC-2) | Yes | GlutenFreeModelTest.test_ac2_true_value_persists |
-| FieldPanel in content_panels | Yes | GlutenFreeEditorTest.test_ac1_field_panel_in_content_panels |
-| Edit form class contains optional field | Yes | GlutenFreeEditorTest.test_ac1_form_class_contains_gluten_free_field |
-| Admin add without tick stores False (AC-1) | Yes | test_ac1_create_without_ticking_stores_false |
-| Admin add with tick stores True (AC-2) | Yes | test_ac2_create_with_gluten_free_ticked_stores_true |
-| Admin edit and publish with tick stores True (AC-2) | Yes | test_ac2_edit_and_publish_with_tick_stores_true |
-| Admin edit without tick resets to False | Yes | test_ac2_edit_and_publish_without_tick_stores_false |
-| Detail page label shown inside meta block (AC-3) | Yes | GlutenFreeDisplayTest.test_ac3_label_shown_inside_meta_block_when_true |
-| Detail page label absent when False (AC-4) | Yes | test_ac4_label_absent_when_false |
-| Origin/Type/Ingredients still render | Yes | test_origin_type_ingredients_still_render |
-| API detail True (AC-5) | Yes | GlutenFreeApiTest.test_ac5_detail_includes_true |
-| API detail False (AC-5) | Yes | test_ac5_detail_includes_false |
-| API list with fields=gluten_free | Yes | test_ac5_list_with_fields_includes_gluten_free |
-| API read-only: POST/PUT return 405 | Yes | test_ac5_api_is_read_only |
-| API unknown id returns 404 | Yes | test_unknown_page_id_returns_404 |
-| makemigrations --check reports no changes (AC-7) | Yes | GlutenFreeMigrationTest.test_ac7_makemigrations_check_reports_no_changes |
-| Migration 0012 depends on 0011 (AC-6) | Yes | test_ac6_migration_0012_depends_on_0011_and_defaults_false |
-| Migration 0012 is the single leaf | Yes | test_ac6_migration_0012_is_latest_breads_leaf |
-| Demo data loads (AC-6) | Runtime check | The runtime check ran migrate and load_initial_data; both PASS |
-| Runtime probe: pages-api-bread-gluten-free-field | Yes | runtime-check.md: PASS, HTTP 200 |
+| AC-1: bread detail with gluten_free=True shows the title followed by "Yes" | Yes | GlutenFreeDisplayTest.test_ac1_title_followed_by_yes_when_true |
+| AC-2: explicit False shows the title followed by "false" (and not "Yes") | Yes | GlutenFreeDisplayTest.test_ac2_title_followed_by_false_when_explicit_false |
+| AC-3: page created without the kwarg shows "false" | Yes | GlutenFreeDisplayTest.test_ac3_title_followed_by_false_when_default_not_set |
+| AC-4: breads index returns 200 with no "Gluten free" text | Yes | GlutenFreeDisplayTest.test_ac4_index_page_does_not_contain_gluten_free_text; runtime probe breads-index-renders (HTTP 200) |
+| Placement of the block between Type and Ingredients | Yes | GlutenFreeDisplayTest.test_ac2_false_block_sits_between_type_and_ingredients |
+| Regression: Origin, Type and Ingredients still render | Yes | GlutenFreeDisplayTest.test_origin_type_ingredients_still_render (unchanged, passing) |
+| Regression: label inside the meta block when true | Yes | GlutenFreeDisplayTest.test_ac3_label_shown_inside_meta_block_when_true (unchanged, passing) |
+| Regression: API output unchanged | Yes | GlutenFreeApiTest.* (unchanged, passing) |
+| Regression: migration check | Yes | GlutenFreeMigrationTest.* (unchanged, passing) |
+| Error cases (design section 7) | N/A | The design adds no new error paths. It is a display-only change. |
+
+Runtime check: PASSED. Setup (migrate, load_initial_data) and start passed, and the one probe, GET /breads/, returned HTTP 200. The probe did not request a bread detail page. The detail-page behaviour is covered by the Django test client tests, so this is an informational gap and not an untested flow.
+
+Code reviewer risk areas:
+- Replacement of the old absent-label test: covered, listed as UPDATED in the Regression report.
+- True page shows "Yes", explicit False and default pages show "false", index page has no label: covered in the Test cases table.
+- `test_origin_type_ingredients_still_render`: covered, PASSING.
+- No other test asserts the label is absent: covered, the full suite passed 35 of 35.
+- GlutenFreeApiTest and GlutenFreeMigrationTest: covered, PASSING.
 
 ## Test quality assessment
-The tests are isolated. Fixtures are built in setUpTestData, the admin user is created per test, and no test depends on the order of others. Assertions check stored values with `assertIs`, JSON body content, and the rendered HTML, not only status codes. The admin add and edit views are exercised through real form posts, which covers both the tick and no-tick paths. Mocks are not used, which is appropriate here. One weakness: the AC-3 placement check only asserts that the label comes after the `bread-detail__meta` marker. It does not check that the label sits inside the block's closing tag.
-
-The Tester's report says the runtime probes were not run. However, sdlc/runtime-check.md, produced by the pipeline, shows a PASSED verdict with the AC-5 probe returning HTTP 200. The runtime check is therefore verified, and the Tester's statement refers only to its own run. The probe only confirms HTTP 200, not the field value in the body. The value is verified by the test client tests.
+The new tests assert exact markup. A regex checks that the title `<p>` is followed by the content `<p>` with "Yes" or "false". The AC-2 test also asserts that the "Yes" pattern is absent. The order test checks the positions of Origin, Type, Gluten free and Ingredients. Fixtures are built in `setUpTestData` and per-test pages use unique slugs, so the tests do not depend on execution order. Nothing is mocked; the tests use the real Wagtail test client. The read_file output of the test file was truncated at `test_origin_type_ingredients_still_render`, so I could not audit the tail of the file directly. I relied on the Tester's report and the passing run for those tests, which the Tester describes as unchanged. The Tester's per-test statuses are inferred from non-verbose runner output, which is a small traceability weakness, but the OK counts are consistent: the baseline had 31 tests and the full suite now has 35.
 
 ## Gaps identified
-All of these are informational.
-- sdlc/code-review.md is missing, so the Regression risk areas could not be cross-referenced.
-- No test applies migration 0012 to existing rows. AC-6 is covered through the field default and the migration structure.
-- No test runs `load_initial_data`. The runtime check covers it.
-- The AC-3 placement check is weak (see above).
+- Informational: the runtime probe covers only the breads index. No probe requests a bread detail page, so AC-1 to AC-3 are verified only through the Django test client.
+- Informational: the index template has no snapshot test. AC-4 is checked only by the absence of "Gluten free".
+- Informational: there is no dedicated test of `load_initial_data` fixtures. The design makes no fixture change.
+- Informational: the literal "false" is intentional per the design. Product may later prefer "No".
+- Informational: the tail of the test file was not visible to me (truncated read).
 
 ## Implementation bugs
 None found.
 
 ## Recommendation
-Merge. R is CLEAN, F is 0, E is 100% of the strategy-listed cases, and B is 0. All 31 tests pass and the runtime check passed. The gaps above are non-blocking.
+Merge. R is CLEAN, F is 0 (every design-mandated AC has a passing test), E is 100% (no new error cases exist, and the full suite passes), and B is 0. The informational gaps above do not block approval.

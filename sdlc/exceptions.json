@@ -1,16 +1,11 @@
 {
-  "run_id": "78f4036a-6d52-4f0d-9bfb-97a106ec3e9d",
-  "created": "2026-12-14T13:51:36.804719+00:00",
+  "run_id": "15b3f467-d887-4354-b7f6-299ebb6a9e4c",
+  "created": "2026-12-14T15:39:56.884507+00:00",
   "exceptions": [
-    {
-      "stage": "code_review",
-      "class": "rejected",
-      "detail": "Code review not APPROVED after all retries (sdlc/code-review.md)"
-    },
     {
       "stage": "traceability",
       "class": "criteria_uncovered",
-      "detail": "not covered by any probe or test: AC-1, AC-2, AC-3, AC-4, AC-6, AC-7"
+      "detail": "not covered by any probe or test: AC-1, AC-2, AC-3"
     }
   ]
 }

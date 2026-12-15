@@ -2,8 +2,8 @@
 
 - repo: MauroAccenture/sdlc-bakerydemo
 - base branch: main
-- base commit: e791a338e0a3819c38de0193945ea48c6d0f3182
-- work branch: sdlc/run/78f4036a-6d52-4f0d-9bfb-97a106ec3e9d
+- base commit: f0c92774a3934fe59d7ff7952159551b3c51e9dd
+- work branch: sdlc/run/15b3f467-d887-4354-b7f6-299ebb6a9e4c
 - stack: python
 - test command: `env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run python manage.py test` (run from `app/`)
 - target repo is checked out under `app/`; SDLC artefacts go to `sdlc/`

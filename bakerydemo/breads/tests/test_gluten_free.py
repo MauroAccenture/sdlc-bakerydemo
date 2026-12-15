@@ -142,10 +142,59 @@ class GlutenFreeDisplayTest(GlutenFreeTestBase):
         meta_start = html.index("bread-detail__meta")
         self.assertGreater(html.index("Gluten free"), meta_start)
 
-    def test_ac4_label_absent_when_false(self):
+    GF_PATTERN = (
+        r'<p class="bread-detail__meta-title">Gluten free</p>\s*'
+        r'<p class="bread-detail__meta-content">{value}</p>'
+    )
+
+    def test_ac1_title_followed_by_yes_when_true(self):
+        response = self.client.get(self.gf_page.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(response.content.decode(), self.GF_PATTERN.format(value="Yes"))
+
+    def test_ac2_title_followed_by_false_when_explicit_false(self):
         response = self.client.get(self.plain_page.url)
         self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertRegex(html, self.GF_PATTERN.format(value="false"))
+        self.assertNotRegex(html, self.GF_PATTERN.format(value="Yes"))
+
+    def test_ac3_title_followed_by_false_when_default_not_set(self):
+        page = self._make_bread("Default GF", "default-gf")
+        response = self.client.get(page.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(
+            response.content.decode(), self.GF_PATTERN.format(value="false")
+        )
+
+    def test_ac4_index_page_does_not_contain_gluten_free_text(self):
+        response = self.client.get(self.index.url)
+        self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Gluten free")
+
+    def test_ac2_false_block_sits_between_type_and_ingredients(self):
+        country = Country.objects.create(title="Narnia")
+        bread_type = BreadType.objects.create(title="Sourdoughish")
+        ingredient = BreadIngredient.objects.create(name="Moonflour")
+        page = self._make_bread(
+            "Order check", "order-check", gluten_free=False, origin=country
+        )
+        page.bread_type = bread_type
+        page.ingredients.set([ingredient])
+        page.save_revision().publish()
+        response = self.client.get(page.url)
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertRegex(html, self.GF_PATTERN.format(value="false"))
+        for text in ("Origin", "Narnia", "Type", "Sourdoughish", "Moonflour"):
+            self.assertContains(response, text)
+        positions = [
+            html.index(">Origin<"),
+            html.index(">Type<"),
+            html.index(">Gluten free<"),
+            html.index(">Ingredients<"),
+        ]
+        self.assertEqual(positions, sorted(positions))
 
     def test_origin_type_ingredients_still_render(self):
         country = Country.objects.create(title="Narnia")

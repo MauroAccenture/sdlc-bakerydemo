@@ -1,57 +1,53 @@
 # Test results
 
 ## Summary
-Passed: 31 | Failed: 0 | Skipped: 0 | Duration: 2.614s
-
-Command: `env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run python manage.py test` (from `app/`). The run found 31 tests: the 11 existing tests from the baseline plus 20 new ones. 18 of the 20 new tests carry an AC id in their name; the other two (origin/type/ingredients rendering and unknown id 404) are extra checks. Targeted run of `bakerydemo.breads`: 20 tests, OK. `ruff check .` and `ruff format --check .` are clean.
+Passed: 35 | Failed: 0 | Skipped: 0 | Duration: 2.74s
+(Full suite: `env DJANGO_SETTINGS_MODULE=bakerydemo.settings.test uv run python manage.py test`, run from `app/`. "Ran 35 tests in 2.740s - OK". The targeted run of `bakerydemo.breads.tests.test_gluten_free` ran 24 tests, all OK.)
 
 ## Test cases
-All new tests are in `bakerydemo/breads/tests/test_gluten_free.py`. All 20 passed in this run.
+The runner was not run in verbose mode, so it printed only counts. The rows below are the new or changed tests in `bakerydemo/breads/tests/test_gluten_free.py`. They are part of the 24 tests the runner reported as OK for that file and the 35 for the full suite.
 
 | Test | Status | New/Updated/Existing | Description |
 |---|---|---|---|
-| GlutenFreeModelTest.test_ac1_default_is_false_when_not_set | PASS | New | A page saved without the field has `gluten_free` False |
-| GlutenFreeModelTest.test_ac1_field_default_is_false_and_not_nullable | PASS | New | Field default is False and the column is not nullable |
-| GlutenFreeModelTest.test_ac2_true_value_persists | PASS | New | A True value is stored and read back |
-| GlutenFreeEditorTest.test_ac1_field_panel_in_content_panels | PASS | New | `FieldPanel("gluten_free")` is in `content_panels` |
-| GlutenFreeEditorTest.test_ac1_form_class_contains_gluten_free_field | PASS | New | The edit form class has an optional `gluten_free` field |
-| GlutenFreeEditorTest.test_ac1_create_without_ticking_stores_false | PASS | New | Admin add view without the tick stores False |
-| GlutenFreeEditorTest.test_ac2_create_with_gluten_free_ticked_stores_true | PASS | New | Admin add and publish with the tick stores True |
-| GlutenFreeEditorTest.test_ac2_edit_and_publish_with_tick_stores_true | PASS | New | Admin edit and publish with the tick stores True |
-| GlutenFreeEditorTest.test_ac2_edit_and_publish_without_tick_stores_false | PASS | New | Admin edit and publish without the tick resets to False |
-| GlutenFreeDisplayTest.test_ac3_label_shown_inside_meta_block_when_true | PASS | New | The label appears after the `bread-detail__meta` marker |
-| GlutenFreeDisplayTest.test_ac4_label_absent_when_false | PASS | New | No "Gluten free" text when False |
-| GlutenFreeDisplayTest.test_origin_type_ingredients_still_render | PASS | New | Origin, Type and Ingredients still render alongside the label |
-| GlutenFreeApiTest.test_ac5_detail_includes_true | PASS | New | The detail API returns `gluten_free` true |
-| GlutenFreeApiTest.test_ac5_detail_includes_false | PASS | New | The detail API returns `gluten_free` false |
-| GlutenFreeApiTest.test_ac5_list_with_fields_includes_gluten_free | PASS | New | The list API with `fields=gluten_free` includes the value per item |
-| GlutenFreeApiTest.test_ac5_api_is_read_only | PASS | New | POST and PUT return 405 and the value is unchanged |
-| GlutenFreeApiTest.test_unknown_page_id_returns_404 | PASS | New | An unknown id returns 404 |
-| GlutenFreeMigrationTest.test_ac7_makemigrations_check_reports_no_changes | PASS | New | `makemigrations --check --dry-run` detects no changes |
-| GlutenFreeMigrationTest.test_ac6_migration_0012_depends_on_0011_and_defaults_false | PASS | New | Migration 0012 depends on 0011 and adds a field with default False |
-| GlutenFreeMigrationTest.test_ac6_migration_0012_is_latest_breads_leaf | PASS | New | 0012 is the single leaf of the breads migrations |
+| GlutenFreeDisplayTest.test_ac1_title_followed_by_yes_when_true | Passed | New | AC-1: 200, "Gluten free" title followed directly by content "Yes". |
+| GlutenFreeDisplayTest.test_ac2_title_followed_by_false_when_explicit_false | Passed | New (replaces test_ac4_label_absent_when_false) | AC-2: explicit False gives title followed by "false", and the "Yes" pattern is absent. |
+| GlutenFreeDisplayTest.test_ac3_title_followed_by_false_when_default_not_set | Passed | New | AC-3: page created without the kwarg gives title followed by "false". |
+| GlutenFreeDisplayTest.test_ac4_index_page_does_not_contain_gluten_free_text | Passed | New | AC-4: breads index returns 200 and has no "Gluten free" text. |
+| GlutenFreeDisplayTest.test_ac2_false_block_sits_between_type_and_ingredients | Passed | New | With "false", Origin, Type and Ingredients still render (Narnia, Sourdoughish, Moonflour) in the order Origin, Type, Gluten free, Ingredients. |
+| GlutenFreeDisplayTest.test_ac3_label_shown_inside_meta_block_when_true | Passed | Existing | Label inside the meta block when true. |
+| GlutenFreeDisplayTest.test_origin_type_ingredients_still_render | Passed | Existing | Origin, Type, Ingredients and the label still render. |
+| Remaining tests in test_gluten_free.py (model, editor, API, migration) | Passed | Existing | Unchanged. |
 
 ## Regression report
 | Existing test | Result | Classification | Notes |
 |---|---|---|---|
-| 11 existing tests (base home page, SEO, sitemap, blog) | PASS | PASSING | All green in the full run; the baseline was also all green |
+| GlutenFreeDisplayTest.test_ac4_label_absent_when_false | Removed | UPDATED | Design-mandated: it asserted the old behaviour. Replaced by the AC-2 test. |
+| GlutenFreeDisplayTest.test_origin_type_ingredients_still_render | Pass | PASSING | Untouched. |
+| GlutenFreeApiTest.* | Pass | PASSING | Untouched; API output unchanged. |
+| All other tests in the suite | Pass | PASSING | 35 of 35 OK. |
+
+Pre-existing failures: none. The baseline shows an OK run.
 
 ## Coverage areas
-Covered: model default and persistence (AC-1, AC-2), the editor panel and form (AC-1, AC-2), the admin add and edit views with and without the tick (AC-1, AC-2), the detail page label shown and hidden (AC-3, AC-4), the Origin/Type/Ingredients rendering still present, the Pages API detail and list plus read-only and 404 (AC-5), and the migration graph and no pending changes (AC-6, AC-7).
+Covered:
+- AC-1, AC-2, AC-3 and AC-4 with exact markup assertions: the title `<p>` followed by the content `<p>` with "Yes" or "false".
+- Ordering and presence of Origin, Type and Ingredients next to the always-visible block.
+- API, editor and model tests unchanged and passing.
+- Lint: `ruff check` and `ruff format --check` pass on the modified test file.
 
 Not covered:
-- No test loads the demo fixture (`load_initial_data`), so the "demo data loads without error" clause of AC-6 is only covered indirectly by the build gate.
-- No test applies migration 0012 to existing rows; AC-6 is checked through the field default and the migration structure.
-- I did not run the runtime probes from sdlc/probes.json. Nothing was verified against a running server; the AC-5 checks use the Django test client only.
+- The runtime check against the running server (127.0.0.1:8100) was not run by me. AC-1 to AC-4 are verified only by the Django test client.
+- There is no dedicated test of `load_initial_data` (demo fixtures). The design makes no fixture change, so it is only covered indirectly.
+- The index template has no snapshot test. AC-4 is checked only by the absence of "Gluten free".
 
 ## Implementation bugs found
 None
 
 ## Non-blocking observations
-- [note] Add a test that runs `load_initial_data` and checks that the loaded bread pages have `gluten_free` False.
-- [note] The AC-3 placement check only asserts that the label comes after the `bread-detail__meta` marker. It does not check that the label sits inside the block's closing tag.
+- [note] The lowercase literal "false" is intentional per the design, so I asserted it exactly. Product may later prefer "No".
+- [note] The test runner output was not verbose, so the per-test status rows are inferred from the file's contents and the overall OK result, not from individual output lines.
 
 A = 0
 B = 0
-All 31 tests pass (11 existing, 20 new), with lint clean and no pre-existing failures.
+All 35 tests pass (24 in test_gluten_free.py), the old absent-label test was replaced, and there are no pre-existing failures.
 APPROVED
