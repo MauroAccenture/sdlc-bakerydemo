@@ -1,6 +1,6 @@
 from django import forms
 
-PAYMENT_METHODS = [("paypal", "PayPal")]
+from bakerydemo.payments import provider_choices
 
 ADDRESS_FIELDS = (
     "first_name",
@@ -52,10 +52,14 @@ class CheckoutForm(forms.Form):
 
     payment_method = forms.ChoiceField(
         label="Payment method",
-        choices=PAYMENT_METHODS,
+        choices=[],
         widget=forms.RadioSelect,
         initial="paypal",
     )
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["payment_method"].choices = provider_choices()
 
     @property
     def billing_fields(self) -> list:
