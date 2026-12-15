@@ -1,0 +1,20 @@
+{
+  "deliverables": [
+    {"path": "bakerydemo/orders/__init__.py", "type": "CREATE", "description": "Package marker for the new orders app.", "agent": "Coder"},
+    {"path": "bakerydemo/orders/apps.py", "type": "CREATE", "description": "AppConfig for bakerydemo.orders.", "agent": "Coder"},
+    {"path": "bakerydemo/orders/models.py", "type": "CREATE", "description": "Order and OrderItem models with price snapshots and order number generation.", "agent": "Coder"},
+    {"path": "bakerydemo/orders/migrations/__init__.py", "type": "CREATE", "description": "Package marker for migrations.", "agent": "Coder"},
+    {"path": "bakerydemo/orders/migrations/0001_initial.py", "type": "CREATE", "description": "Initial migration creating Order and OrderItem.", "agent": "Coder"},
+    {"path": "bakerydemo/settings/base.py", "type": "MODIFY", "description": "Register bakerydemo.orders in INSTALLED_APPS.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/models.py", "type": "MODIFY", "description": "Remove the old cart.Order model.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/migrations/0002_delete_order.py", "type": "CREATE", "description": "Drop the old cart Order table.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/session_cart.py", "type": "MODIFY", "description": "Add Cart.clear() to empty the session cart.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/views.py", "type": "MODIFY", "description": "Save Order/OrderItems atomically, clear cart, redirect to confirmation; add confirmation view.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/urls.py", "type": "MODIFY", "description": "Add order_confirmation route.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/wagtail_hooks.py", "type": "MODIFY", "description": "Point admin OrderViewSet at orders.Order and show order number/status.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/cart/order_confirmation.html", "type": "CREATE", "description": "Confirmation page with message, order number, items and home link.", "agent": "Coder"},
+    {"path": "bakerydemo/orders/tests/__init__.py", "type": "CREATE", "description": "Package marker for order tests.", "agent": "Tester"},
+    {"path": "bakerydemo/orders/tests/test_orders.py", "type": "CREATE", "description": "Tests for AC-1 to AC-5.", "agent": "Tester"},
+    {"path": "bakerydemo/cart/tests/test_checkout_payment.py", "type": "MODIFY", "description": "Update imports and assertions for the new Order model and redirect.", "agent": "Tester"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "probes": [
+    {
+      "id": "confirmation-unknown-order-redirects-home",
+      "criterion_id": "AC-2",
+      "method": "GET",
+      "path": "/cart/confirmation/BK-NOSUCH99/",
+      "expect_status": 302
+    }
+  ]
+}
