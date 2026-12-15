@@ -1,32 +1,29 @@
-# Checkout form for billing, delivery and payment method
+# Mock PayPal payment method
 
 ### Goal
 
-From the cart, the visitor fills in the mandatory billing and delivery information and chooses a payment method before placing the order.
+Selecting PayPal at checkout runs a mocked payment flow so the end-to-end journey can be demonstrated without a real PayPal integration.
 
 ### Scope
 
-- Checkout page reachable from the cart page with a Proceed to checkout button.
-- Mandatory fields: billing first name, last name, email, billing address (line 1, city, postal code, country); delivery first name, last name, address (line 1, city, postal code, country); with an option to reuse billing as delivery.
-- Payment method selector; PayPal is shown as an available option.
-- Order summary (items, totals) shown next to the form.
+- When the visitor selects PayPal and submits checkout, a mock payment service returns a successful payment result with a generated transaction reference.
+- The payment step sits behind a small payment-provider interface so a real PayPal provider can replace the mock later.
+- The mock result is stored with the order as payment status and reference.
 
 ### Constraints
 
-- Form validation is server-side; required fields and email format are enforced.
-- Empty cart cannot reach checkout; it redirects to the cart page.
-- Code references: bakerydemo/base/blocks.py and the existing form patterns in bakerydemo/templates/base/form_page.html may be reused for styling.
+- No call to any external PayPal API and no PayPal credentials are required.
+- The mock must be clearly labelled as mock in code and in the order record.
+- Code references: new module under bakerydemo/ (for example bakerydemo/payments/); the checkout view from the checkout story.
 
 ### Acceptance criteria
 
-- AC-1: Given a cart with items, When the visitor opens checkout, Then the form shows billing, delivery and payment sections and the order summary.
-- AC-2: Given a mandatory field is empty, When the visitor submits, Then the form is not accepted and each missing field shows an error message.
-- AC-3: Given the reuse-billing option is ticked, When the visitor submits, Then the delivery address is copied from the billing address.
-- AC-4: Given an empty cart, When the visitor opens the checkout URL, Then they are redirected to the cart page with a message.
-- AC-5: Given the payment section, When it renders, Then PayPal is listed as an available payment method.
+- AC-1: Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made.
+- AC-2: Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order.
+- AC-3: Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view.
+- AC-4: Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock).
 
 ### Non-goals
 
-- Real address verification or tax computation.
-- Storing card data.
-- Guest accounts or login.
+- Real PayPal sandbox or production integration.
+- Refunds, partial payments or webhooks.
