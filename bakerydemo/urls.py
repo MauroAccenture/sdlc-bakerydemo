@@ -24,6 +24,7 @@ urlpatterns = [
         name="wagtailimages_serve",
     ),
     path("search/", search_views.search, name="search"),
+    path("cart/", include("bakerydemo.cart.urls")),
     # Cache the sitemap for an hour, in Django's cache and downstream caches.
     path("sitemap.xml", cache_page(60 * 60)(sitemap)),
     path("api/v2/", api_router.urls),

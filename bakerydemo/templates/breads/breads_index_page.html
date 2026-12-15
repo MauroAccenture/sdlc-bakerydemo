@@ -10,6 +10,9 @@
                 {% for bread in breads %}
                     <li>
                         {% include "includes/card/listing-card.html" with page=bread h2=True show_price=True %}
+                        {% if bread.price is not None %}
+                            {% include "includes/add_to_cart_form.html" with page=bread %}
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>
