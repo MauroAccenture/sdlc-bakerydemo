@@ -1,0 +1,40 @@
+[
+  {
+    "criterion": "AC-1",
+    "text": "Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_checkout_payment.py",
+      "app/bakerydemo/payments/tests/test_payments.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-2",
+    "text": "Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_checkout_payment.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-3",
+    "text": "Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_checkout_payment.py",
+      "app/bakerydemo/payments/tests/test_payments.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-4",
+    "text": "Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock).",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_checkout_payment.py"
+    ],
+    "status": "test-linked"
+  }
+]
