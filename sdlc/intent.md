@@ -1,30 +1,30 @@
-# Order management in the Wagtail admin
+# Place order, confirmation message and cart clearing
 
 ### Goal
 
-Staff can review, search and update the status of customer orders from the Wagtail admin.
+Submitting checkout creates a persisted order, shows a confirmation to the visitor, and empties the cart.
 
 ### Scope
 
-- Register Order as a Wagtail snippet or ModelAdmin-style viewset with list view, search by order number and billing email, and filter by status and created date.
-- Order detail view showing billing and delivery details, items, totals, payment method and payment reference.
-- Staff can change order status through a defined set: new, paid, preparing, delivered, cancelled.
+- Create an Order model (billing and delivery details, payment method and status, created timestamp, order number) and OrderItem model (bread name and unit price snapshot, quantity, line total).
+- On successful submit: save the order, empty the session cart, show a confirmation page with the order number and a link back to the home page.
+- Order model and migration live in a new app (for example bakerydemo/orders/).
 
 ### Constraints
 
-- Only users with admin or order permissions can access the order views.
-- Status changes are recorded with the time of change.
-- Code references: follow the pattern in bakerydemo/breads/wagtail_hooks.py (SnippetViewSet with filterset_class).
+- Prices are snapshotted on order items so later price changes do not alter past orders.
+- Cart is emptied only after the order is saved successfully.
+- A failed payment or validation error keeps the cart intact.
 
 ### Acceptance criteria
 
-- AC-1: Given orders exist, When a staff user opens the orders listing in the admin, Then orders are listed with order number, date, total and status.
-- AC-2: Given an order, When staff search by its order number, Then only that order is returned.
-- AC-3: Given an order in status new, When staff change the status to preparing, Then the new status is saved and the change time is recorded.
-- AC-4: Given a user without order permissions, When they open the orders admin, Then access is denied.
-- AC-5: Given an order, When staff open its detail view, Then billing, delivery, items, totals and payment reference are displayed.
+- AC-1: Given a valid checkout, When the visitor submits the order, Then an Order and its OrderItems are saved with the snapshotted unit prices and totals.
+- AC-2: Given a successful order, When the confirmation page renders, Then it shows a confirmation message, the order number and a link to the home page.
+- AC-3: Given a successful order, When the visitor opens the cart icon afterwards, Then the cart is empty and the count shows 0.
+- AC-4: Given a payment failure or form error, When the visitor submits, Then no order is marked as completed and the cart still contains its items.
+- AC-5: Given a bread price is changed in the admin after an order was placed, When the old order is viewed, Then its items keep the original price.
 
 ### Non-goals
 
-- Customer-facing order history or login.
-- Shipping label or invoice generation.
+- Order confirmation emails.
+- Order editing or cancellation by the customer.

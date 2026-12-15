@@ -1,9 +1,0 @@
-{
-  "deliverables": [
-    {"path": "bakerydemo/cart/models.py", "type": "MODIFY", "description": "Add order_number, status, status_changed_at, display properties and save() status-change stamping to Order.", "agent": "Coder"},
-    {"path": "bakerydemo/cart/migrations/0002_order_status_order_number.py", "type": "CREATE", "description": "Add the new Order fields and backfill order_number, status and status_changed_at for existing rows.", "agent": "Coder"},
-    {"path": "bakerydemo/cart/wagtail_hooks.py", "type": "MODIFY", "description": "Add search, status and created-date filters, list columns, inspect fields and status edit panel to OrderViewSet.", "agent": "Coder"},
-    {"path": "bakerydemo/cart/views.py", "type": "MODIFY", "description": "Set the initial order status when checkout creates an Order.", "agent": "Coder"},
-    {"path": "bakerydemo/cart/tests/test_order_admin.py", "type": "CREATE", "description": "Tests for listing, search, filters, status change, permissions and detail view (AC-1 to AC-5).", "agent": "Tester"}
-  ]
-}
