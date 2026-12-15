@@ -63,7 +63,9 @@ class MockPayPalCheckoutTest(PaymentCheckoutBase):
         self.with_item()
         with mock.patch.object(socket.socket, "connect", side_effect=OSError("no")):
             response = self.valid_post()
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, "/cart/checkout/complete/", fetch_redirect_response=False
+        )
 
     def test_ac2_valid_post_creates_one_paid_order_with_reference(self):
         self.with_item()
@@ -78,13 +80,12 @@ class MockPayPalCheckoutTest(PaymentCheckoutBase):
         self.assertEqual(order.billing_email, "ada@example.com")
         self.assertEqual(order.lines[0]["title"], "Priced loaf")
 
-    def test_success_flash_message_shows_label_and_reference(self):
+    def test_confirmation_page_shows_order_number(self):
         self.with_item()
         self.valid_post()
         order = Order.objects.get()
-        text = page_text(self.client.get(self.url))
-        self.assertIn("PayPal (mock)", text)
-        self.assertIn(order.payment_reference, text)
+        text = page_text(self.client.get("/cart/checkout/complete/"))
+        self.assertIn(order.order_number, text)
 
     def test_session_checkout_saved_on_success(self):
         self.with_item()
@@ -120,7 +121,9 @@ class SecondProviderCheckoutTest(PaymentCheckoutBase):
         register_provider(RecordingProvider)
         self.with_item()
         response = self.valid_post(method="fake")
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, "/cart/checkout/complete/", fetch_redirect_response=False
+        )
         self.assertEqual(len(RecordingProvider.calls), 1)
         self.assertEqual(RecordingProvider.calls[0][0], Decimal("4.50"))
         order = Order.objects.get()

@@ -109,3 +109,17 @@ class Order(models.Model):
             else:
                 rows.append((str(line), "", "", ""))
         return _lines_display(rows, "{} x {} @ {} = {}")
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    bread_name = models.CharField(max_length=255)
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2)
+    quantity = models.PositiveIntegerField()
+    line_total = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return f"{self.quantity} x {self.bread_name}"

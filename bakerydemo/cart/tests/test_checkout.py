@@ -215,7 +215,9 @@ class CheckoutSubmitTest(CheckoutTestBase):
     def test_ac3_same_as_billing_copies_billing_to_delivery(self):
         self.with_item()
         response = self.post(**BILLING, same_as_billing="on", payment_method="paypal")
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, reverse("cart:order_confirmation"), fetch_redirect_response=False
+        )
         saved = self.client.session["checkout"]
         for name in ADDRESS_NAMES:
             self.assertEqual(saved[f"delivery_{name}"], BILLING[f"billing_{name}"])
@@ -236,13 +238,15 @@ class CheckoutSubmitTest(CheckoutTestBase):
     def test_unticked_with_complete_delivery_keeps_delivery(self):
         self.with_item()
         response = self.post(**BILLING, **DELIVERY, payment_method="paypal")
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, reverse("cart:order_confirmation"), fetch_redirect_response=False
+        )
         saved = self.client.session["checkout"]
         for name in ADDRESS_NAMES:
             self.assertEqual(saved[f"delivery_{name}"], DELIVERY[f"delivery_{name}"])
         self.assertFalse(saved["same_as_billing"])
 
-    def test_valid_post_follow_shows_success_message_and_prefills(self):
+    def test_valid_post_follow_shows_confirmation_and_prefills(self):
         self.with_item()
         response = self.client.post(
             self.url,
@@ -250,13 +254,17 @@ class CheckoutSubmitTest(CheckoutTestBase):
             follow=True,
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Your checkout details have been saved.", page_text(response))
-        self.assertContains(response, 'value="Lovelace"')
+        self.assertIn("Your order has been placed.", page_text(response))
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse("cart:cart"))
+        self.assertEqual(
+            self.client.session["checkout"]["billing_last_name"], "Lovelace"
+        )
 
-    def test_valid_post_keeps_cart_intact(self):
+    def test_valid_post_clears_cart(self):
         self.with_item()
         self.post(**BILLING, same_as_billing="on", payment_method="paypal")
-        self.assertIn(str(self.priced.pk), self.cart_session())
+        self.assertNotIn(str(self.priced.pk), self.cart_session())
 
 
 class CheckoutHttpTest(CheckoutTestBase):

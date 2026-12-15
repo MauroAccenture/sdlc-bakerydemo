@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container">
+        <h1>Thank you for your order</h1>
+        <p role="status">Your order has been placed.</p>
+        <p>Order number: {{ order.order_number }}</p>
+        <p>
+            <a href="/">Back to the home page</a>
+        </p>
+    </div>
+{% endblock content %}
