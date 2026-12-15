@@ -4,37 +4,37 @@
 REJECTED
 
 ## Summary
-The orders app, atomic checkout save, Cart.clear(), session-gated confirmation view, admin hook and template match the design. However, `app/bakerydemo/cart/models.py` as read from disk still contains the full old `class Order`. The build summary claims it was removed ("module now only a docstring"). With the class still present, the cart app's model state conflicts with migration `cart/0002_delete_order`, so `makemigrations --check` will report a pending migration. That was the exact defect this pass was meant to fix. The runtime check is also FAILED. The failing probe looks like a probe artifact: the log shows a 302 followed by GET / returning 200. Runtime FAILED is treated as ground truth, so it still blocks.
+The orders app, atomic save, cart clearing and confirmation view match the design. However, `app/bakerydemo/cart/models.py` as read from disk still contains the full old `Order` class. The build summary says it was removed and left as a docstring only. Migration `cart/0002_delete_order` deletes that model, so model state and migrations disagree, and `makemigrations --check` should report changes. The claimed "No changes detected" is not backed by the file on disk. The runtime check is FAILED. Its single failing probe is probably a probe-configuration issue, since the service log shows the view returned 302. Under the pipeline rules the failed runtime check is ground truth and blocks approval.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| critical | bakerydemo/cart/models.py | whole file | The old `class Order` (JSONField billing/delivery/lines) is still present, contradicting the build summary. Model state conflicts with `cart/0002_delete_order`, and `makemigrations --check` will fail (pending `cart/0003_initial`). Two `Order` models also exist (cart and orders). | Remove the class so the module is only a docstring or empty. Re-run `makemigrations --check --noinput`. Verify by re-reading the file. |
-| critical | sdlc/runtime-check.md | probe `confirmation-unknown-order-redirects-home` | Runtime verdict FAILED: expected 302, got 200. The service log shows the view returned 302 and the client followed it to `/`, so this is likely a probe misconfiguration. | Fix the probe to not follow redirects (or expect the final 200 on `/`), then re-run the runtime check to a PASS. No view change is needed. |
-| minor | bakerydemo/orders/models.py | `save()` | Any IntegrityError (not only an order_number collision) is retried up to 5 times before being re-raised. Harmless but not specific. | Optional: only retry when the error concerns order_number. |
-| nit | bakerydemo/cart/views.py | `order_confirmation_view` | Hard-coded `"/"` redirect, consistent with the design. | None. |
+| critical | bakerydemo/cart/models.py | whole file | The old `cart.Order` class is still present, contrary to the design (section 3) and the build summary. This conflicts with migration `0002_delete_order`, which drops the model. `makemigrations --check` should therefore fail, and the stale `cart_order` model would remain registered. | Remove the class so the module holds only a docstring. Re-run `makemigrations --check --noinput` and confirm the file content. |
+| critical | sdlc/runtime-check.md | probe `confirmation-unknown-order-redirects-home` | Runtime check FAILED: GET `/cart/confirmation/BK-NOSUCH99/` returned HTTP 200 where 302 was expected. The service log shows the view returned 302 and the client followed the redirect to `/`. This looks like a probe that follows redirects, not a view defect, but a FAILED runtime check is ground truth. | Fix the probe so it does not follow redirects, or expect 200 on `/`. Re-run the runtime check until it passes. |
+| minor | build summary | Verification | The summary claims the lint and migration gates passed after the edit, but the file on disk contradicts it. | Re-verify after the real edit. |
+| minor | bakerydemo/orders/migrations/0001_initial.py | formatting | The generated migration uses single quotes and an empty `dependencies = [\n    ]`. `ruff format --check` may flag it unless migrations are excluded. | Run `ruff format` or confirm migrations are excluded. |
+| nit | bakerydemo/orders/models.py | `Order.save` | A retry on any `IntegrityError` could mask a non-uniqueness integrity failure for up to 5 attempts. It is still re-raised at the end. | Optional: narrow the handling to the unique-constraint case. |
 
 ## Checklist
 - [ ] Implementation matches the design exactly (cart/models.py not cleaned)
 - [x] Endpoints, parameters and response shapes are correct
-- [x] Error cases handled as in design section 7
-- [x] No silent failures or swallowed exceptions (DatabaseError is logged)
-- [x] Inputs validated (form, session gate)
+- [x] Error cases handled per design section 7
+- [x] No silent failures (DatabaseError is logged and shown as a form error)
+- [x] Inputs validated (CheckoutForm)
 - [x] No secrets logged or returned
-- [x] Confirmation page is gated by the session order number
+- [x] Confirmation page gated by the session order number
 - [x] ORM only, no string-interpolated queries
-- [x] No sensitive data in error messages
-- [ ] Build gate (`makemigrations --check` expected to fail)
-- [x] Functions are small and single-purpose
-- [ ] No dead code (stale cart `Order` model remains)
+- [ ] Style and gates verified (the claim is contradicted by the file on disk)
+- [x] Functions small and single-purpose
+- [ ] No dead code (the stale `cart.Order` remains)
 - [x] Type annotations present
-- [x] Order number constants extracted
-- [x] Scope matches the design; no unplanned changes
+- [x] Scope: only designed files changed, no unplanned changes
+- [ ] Runtime check passed
 
 ## Regression risk areas
-- cart/models.py and the cart migrations (0001 then 0002): confirm `makemigrations --check` and a fresh `migrate` both succeed.
-- bakerydemo/cart/views.py `checkout_view`: success, invalid form, payment failure and DB failure paths. The cart must stay intact on failure and be cleared on success.
-- Confirmation view: session mismatch redirects to `/`, a matching session returns 200, and a refresh is safe.
-- Wagtail admin OrderViewSet (`orders` namespace): list, inspect and edit views.
-- Existing tests in cart/tests/test_checkout_payment.py and test_checkout.py that reference the old `cart.models.Order`, the old redirect or the old flash message.
-- AC-5: changing a bread price in the admin after an order must leave the OrderItem prices unchanged.
+- `cart/models.py` and migration `cart/0002_delete_order`: confirm the migration state is consistent and `migrate` works from scratch and from an existing DB.
+- `cart/views.py` `checkout_view`: success path (order and items saved, cart cleared, redirect), payment failure, invalid form and DB error (cart kept, nothing saved).
+- `order_confirmation_view`: session gating, unknown number, non-GET returns 405.
+- `cart/wagtail_hooks.py`: the admin `orders` viewset on `orders.Order` (list, inspect, edit) and existing admin tests.
+- Existing `cart/tests/test_checkout_payment.py` and `test_checkout.py`: they assert the old model, redirect and flash.
+- The cart count after an order (AC-3) and snapshot prices after a price change (AC-5).
