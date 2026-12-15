@@ -3,7 +3,91 @@
 {% block content %}
     <div class="container">
         <h1>Checkout</h1>
-        <p>Checkout is not available yet.</p>
-        <p><a href="{% url 'cart:cart' %}">Back to your cart</a></p>
+        <div class="row">
+            <div class="col-md-8">
+                <form method="post" action="{% url 'cart:checkout' %}" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <ul class="errorlist" role="alert">
+                            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                    <fieldset>
+                        <legend>Billing</legend>
+                        {% for field in form.billing_fields %}
+                            <div class="form-page__field">
+                                {{ field.label_tag }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}
+                                {{ field }}
+                                {% if field.errors %}
+                                    <ul class="errorlist" role="alert" id="id_{{ field.name }}_error">
+                                        {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                    <fieldset>
+                        <legend>Delivery</legend>
+                        <div class="form-page__field">
+                            {{ form.same_as_billing }}
+                            {{ form.same_as_billing.label_tag }}
+                        </div>
+                        {% for field in form.delivery_fields %}
+                            <div class="form-page__field">
+                                {{ field.label_tag }} <span class="required" aria-hidden="true">*</span>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <ul class="errorlist" role="alert" id="id_{{ field.name }}_error">
+                                        {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                    <fieldset>
+                        <legend>Payment method</legend>
+                        <div class="form-page__field">
+                            {{ form.payment_method }}
+                            {% if form.payment_method.errors %}
+                                <ul class="errorlist" role="alert" id="id_payment_method_error">
+                                    {% for error in form.payment_method.errors %}<li>{{ error }}</li>{% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    </fieldset>
+                    <button type="submit" class="button">Save checkout details</button>
+                </form>
+                <p><a href="{% url 'cart:cart' %}">Back to your cart</a></p>
+            </div>
+            <div class="col-md-4">
+                <section aria-labelledby="order-summary-title">
+                    <h2 id="order-summary-title">Order summary</h2>
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Qty</th>
+                                <th scope="col">Line total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in lines %}
+                                <tr>
+                                    <td>{{ line.page.title }}</td>
+                                    <td>{{ line.quantity }}</td>
+                                    <td>&euro;{{ line.line_total|floatformat:2 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="2">Total</th>
+                                <td>&euro;{{ grand_total|floatformat:2 }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </section>
+            </div>
+        </div>
     </div>
 {% endblock content %}
