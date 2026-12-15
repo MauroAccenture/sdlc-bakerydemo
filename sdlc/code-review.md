@@ -4,46 +4,32 @@
 APPROVED
 
 ## Summary
-The session-based cart matches the design. The `Cart` helper, the five views, the URLs (mounted before the Wagtail catch-all), the `cart_count` tag, the header icon, the add forms (outside the card link) and the cart and checkout templates are all present. Error handling follows design section 7: 405 on non-POST, 404 for a missing or non-live bread, 400 for no price or a bad quantity, clamping to 99, an unsafe `next` ignored, and corrupt session data treated as an empty cart. The 15 required deliverables were read except `settings/base.py`, which I did not open. The empty `__init__.py` markers are expected. The runtime check PASSED, but it only probed GET pages and 405s. The add, update and remove flows were not exercised at runtime. No unplanned files were changed. The build summary reports no applicable guidelines, and I did not run `search_restricted` myself.
+The implementation matches the design. forms.py has CheckoutForm with billing, delivery, same_as_billing and a PayPal payment method, plus a cross-field clean(). views.py has the shared _build_lines helper and a GET/POST checkout_view with the empty-cart redirect and a session save. checkout.html has the form sections and the order summary. Leaving cart_page.html unchanged is justified: the design allows skipping it when base.html already renders messages, and the Coder reports that base.html includes includes/messages.html. I did not open base.html to confirm this. The runtime check PASSED, but its only probe is weak: it reports HTTP 200 for the empty-cart GET, which presumably is the redirect target after following the redirect. The design guidelines section found no guidelines. I did not run additional search_restricted queries, so no guideline violations were checked beyond that.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| minor | bakerydemo/cart/session_cart.py | `_clean` | A tampered `unit_price` such as `"NaN"` or `"Infinity"` passes `Decimal(...)` validation. `quantize` in `cart_view` would then raise `InvalidOperation` and return a 500. This is only reachable with a corrupt session store. | Also reject non-finite values, e.g. `if not Decimal(...).is_finite(): continue`. |
-| minor | bakerydemo/templates/includes/header.html and cart_tags.py | header on every page | The tag reads the session on every page render, so every page gets `Vary: Cookie` and a session lookup. This is inherent to the design. The tag returns 0 if `request` is missing from the context, which would hide a missing `request` context processor. | Accepted by the design. Optionally confirm that the `request` context processor is enabled. |
+| minor | bakerydemo/cart/tests/test_cart.py (existing) | test_post_on_cart_and_checkout_returns_405, test_checkout_placeholder_returns_200 | Two existing tests assert the old placeholder behaviour and now fail by design. | The Tester should update them. |
+| minor | includes/messages.html (shared, unchanged) | message title | Per the Coder, every message is titled "Error", including the info and success messages. This is cosmetic. | Optional follow-up. |
+| nit | bakerydemo/cart/forms.py | full_clean override | Mutating widget attrs in full_clean works because fields are deep-copied per instance. It is slightly unusual. | None required. |
 
 ## Checklist
 - [x] Implementation matches the design
 - [x] Endpoints, parameters and response shapes are correct
-- [x] Error cases are handled per design section 7
-- [x] No silent failures or swallowed exceptions (malformed session data is intentionally treated as an empty cart)
-- [x] Inputs are validated: the `quantity` int parse, the `page_id` int converter, and `next` via `url_has_allowed_host_and_scheme`
-- [x] No secrets are logged or returned
-- [x] Auth is not required (anonymous by design); CSRF is enforced on POST forms via `{% csrf_token %}`
-- [x] No string-interpolated queries (ORM only)
-- [x] No sensitive data in error messages
-- [x] Style matches the existing code (`ruff check` and `ruff format --check` pass per the build summary)
-- [x] Functions are small and single-purpose
-- [x] No dead code. `clear_ids` is used by `cart_view`.
-- [x] Type hints are present, with a few untyped parameters (`page`, `ids`) that are minor
-- [x] Constants `SESSION_KEY`, `MAX_QTY` and `CENT` are named
-- [x] Scope: only designed files changed; the stylesheet candidate was handled and documented
-- [x] No undocumented out-of-scope changes
+- [x] Error cases handled (required fields, email, payment method, empty cart, 405)
+- [x] No silent failures
+- [x] Inputs validated server-side
+- [x] No secrets or card data stored or logged
+- [x] CSRF enforced (Django default)
+- [x] No string-built queries
+- [x] Style consistent
+- [x] Small functions, no dead code
+- [x] Type annotations present
+- [x] Scope respected, with the cart_page.html skip documented
 
 ## Regression risk areas
-- `bakerydemo/templates/includes/header.html`: it now loads `cart_tags` and runs on every page, including 404 and 500 pages and pages rendered without a `request`. Verify that the whole suite still renders.
-- `bakerydemo/templates/breads/breads_index_page.html` and `bread_page.html`: the add form sits inside the `<li>` and the price block. Verify pages for breads with and without a price.
-- `bakerydemo/urls.py`: `cart/` is placed before the Wagtail catch-all. Verify that no Wagtail page slug `cart` is shadowed and that `/search/` still works.
-- Tester coverage to add, none of which the runtime check exercised:
-  - POST add, update and remove flows
-  - the header count
-  - AC-2 (no duplicate line)
-  - AC-3 (update to 0 and remove)
-  - AC-4 (session persistence)
-  - AC-5 (empty state)
-  - the 400 and 404 cases
-  - the clamp at 99
-  - `next` handling (unsafe and safe)
-  - an unpublished bread removed from the cart
-  - corrupt session data
-  - `unit_price` snapshot behaviour
+- bakerydemo/cart/views.py: _build_lines extraction, including clear_ids pruning of unavailable pages. cart_view must behave as before.
+- Existing test_cart.py tests for checkout (see Findings).
+- Checkout GET and POST with a non-empty cart: 200 with a bound form and errors on invalid input, 302 on valid input, session["checkout"] saved, delivery_* copied when same_as_billing is ticked.
+- Empty-cart redirect for GET and POST, with the message visible on the cart page.
+- The PayPal radio is rendered and checked by default.

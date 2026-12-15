@@ -8,20 +8,6 @@
     ],
     "tester:0": [
       {
-        "dates": 2,
-        "finding": "The runtime check FAILED because of an environment problem (`uv run` did not resolve the project dependencies). Nothing was verified against the running app. AC-3, AC-4, AC-5 and AC-6 are verified only by the test suite."
-      },
-      {
-        "dates": 2,
-        "finding": "No test for the demo fixture load (`load_initial_data`). The design says no fixture changes, but the AC-6 \"demo data loads without error\" clause is only indirectly covered."
-      },
-      {
-        "dates": 2,
-        "finding": "There is no explicit assertion that Origin/Type/Ingredients still render (minor)."
-      }
-    ],
-    "tester:1": [
-      {
         "dates": 3,
         "finding": "Origin, Type and Ingredients rendering on the bread page is not asserted."
       },

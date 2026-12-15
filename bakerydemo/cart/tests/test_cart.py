@@ -264,9 +264,9 @@ class CartErrorTest(CartTestBase):
                 url = reverse(f"cart:{name}", args=[self.priced.pk])
                 self.assertEqual(self.client.get(url).status_code, 405)
 
-    def test_post_on_cart_and_checkout_returns_405(self):
+    def test_post_on_cart_returns_405(self):
+        # Design-mandated update: checkout now accepts POST (see test_checkout.py).
         self.assertEqual(self.client.post(reverse("cart:cart")).status_code, 405)
-        self.assertEqual(self.client.post(reverse("cart:checkout")).status_code, 405)
 
     def test_update_non_integer_quantity_returns_400(self):
         self.add(self.priced)
@@ -329,7 +329,9 @@ class CartErrorTest(CartTestBase):
 
 
 class CheckoutTest(CartTestBase):
-    def test_checkout_placeholder_returns_200(self):
+    def test_checkout_with_item_returns_200(self):
+        # Design-mandated update: an empty cart now redirects (see test_checkout.py).
+        self.add(self.priced)
         response = self.client.get(reverse("cart:checkout"))
         self.assertEqual(response.status_code, 200)
 
