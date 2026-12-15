@@ -1,0 +1,6 @@
+{
+  "probes": {
+    "confirmation-without-order-redirects": true,
+    "checkout-post-empty-cart-no-order": true
+  }
+}
