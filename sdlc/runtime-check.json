@@ -1,0 +1,5 @@
+{
+  "probes": {
+    "confirmation-unknown-order-redirects-home": false
+  }
+}
