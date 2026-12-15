@@ -5,9 +5,9 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from bakerydemo.cart.models import Order
 from bakerydemo.cart.tests.test_cart import page_text
 from bakerydemo.cart.tests.test_checkout import BILLING, CheckoutTestBase
+from bakerydemo.orders.models import Order
 from bakerydemo.payments import PaymentProvider, PaymentResult, register_provider
 from bakerydemo.payments import registry as registry_module
 from bakerydemo.payments.mock_paypal import MockPayPalProvider
@@ -63,7 +63,12 @@ class MockPayPalCheckoutTest(PaymentCheckoutBase):
         self.with_item()
         with mock.patch.object(socket.socket, "connect", side_effect=OSError("no")):
             response = self.valid_post()
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        order = Order.objects.get()
+        self.assertRedirects(
+            response,
+            reverse("cart:order_confirmation", args=[order.order_number]),
+            fetch_redirect_response=False,
+        )
 
     def test_ac2_valid_post_creates_one_paid_order_with_reference(self):
         self.with_item()
@@ -76,15 +81,18 @@ class MockPayPalCheckoutTest(PaymentCheckoutBase):
         self.assertEqual(order.payment_provider, "paypal")
         self.assertEqual(order.payment_method_label, "PayPal (mock)")
         self.assertEqual(order.billing_email, "ada@example.com")
-        self.assertEqual(order.lines[0]["title"], "Priced loaf")
+        self.assertEqual(order.items.get().bread_name, "Priced loaf")
 
-    def test_success_flash_message_shows_label_and_reference(self):
+    def test_success_redirects_to_confirmation_showing_order_number(self):
         self.with_item()
-        self.valid_post()
+        response = self.valid_post()
         order = Order.objects.get()
-        text = page_text(self.client.get(self.url))
-        self.assertIn("PayPal (mock)", text)
-        self.assertIn(order.payment_reference, text)
+        self.assertEqual(
+            response["Location"],
+            reverse("cart:order_confirmation", args=[order.order_number]),
+        )
+        text = page_text(self.client.get(response["Location"]))
+        self.assertIn(order.order_number, text)
 
     def test_session_checkout_saved_on_success(self):
         self.with_item()
@@ -120,7 +128,8 @@ class SecondProviderCheckoutTest(PaymentCheckoutBase):
         register_provider(RecordingProvider)
         self.with_item()
         response = self.valid_post(method="fake")
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/confirmation/BK-", response["Location"])
         self.assertEqual(len(RecordingProvider.calls), 1)
         self.assertEqual(RecordingProvider.calls[0][0], Decimal("4.50"))
         order = Order.objects.get()
