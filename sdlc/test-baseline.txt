@@ -1,0 +1,80 @@
+^^^^^^^^^^^
+  File "/home/maurodidio/ai-native-sdlc/.runs/stack/9795a70d-976f-4750-a73a-ad4ea57d5d8d/work/app/.venv/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maurodidio/ai-native-sdlc/.runs/stack/9795a70d-976f-4750-a73a-ad4ea57d5d8d/work/app/bakerydemo/cart/views.py", line 63, in cart_view
+    lines, grand_total = _build_lines(Cart(request))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maurodidio/ai-native-sdlc/.runs/stack/9795a70d-976f-4750-a73a-ad4ea57d5d8d/work/app/bakerydemo/cart/views.py", line 47, in _build_lines
+    line_total = (unit_price * line["quantity"]).quantize(CENT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]
+x.[2026-12-15 14:15:54,935][85021][INFO][wagtail] Page created: "Breads Cart" id=3 content_type=breads.BreadsIndexPage path=/breads-cart-test/
+[2026-12-15 14:15:54,948][85021][INFO][wagtail] Page edited: "Breads Cart" id=3 revision_id=1
+[2026-12-15 14:15:54,971][85021][INFO][wagtail] Published: "Breads Cart" pk=3 revision_id=1
+[2026-12-15 14:15:54,989][85021][INFO][wagtail] Page created: "Priced loaf" id=4 content_type=breads.BreadPage path=/breads-cart-test/priced-loaf/
+[2026-12-15 14:15:55,007][85021][INFO][wagtail] Page edited: "Priced loaf" id=4 revision_id=2
+[2026-12-15 14:15:55,036][85021][INFO][wagtail] Published: "Priced loaf" pk=4 revision_id=2
+[2026-12-15 14:15:55,053][85021][INFO][wagtail] Page created: "Second loaf" id=5 content_type=breads.BreadPage path=/breads-cart-test/second-loaf/
+[2026-12-15 14:15:55,066][85021][INFO][wagtail] Page edited: "Second loaf" id=5 revision_id=3
+[2026-12-15 14:15:55,090][85021][INFO][wagtail] Published: "Second loaf" pk=5 revision_id=3
+[2026-12-15 14:15:55,102][85021][INFO][wagtail] Page created: "Free loaf" id=6 content_type=breads.BreadPage path=/breads-cart-test/unpriced-loaf/
+[2026-12-15 14:15:55,121][85021][INFO][wagtail] Page edited: "Free loaf" id=6 revision_id=4
+[2026-12-15 14:15:55,145][85021][INFO][wagtail] Published: "Free loaf" pk=6 revision_id=4
+....[2026-12-15 14:15:55,205][85021][INFO][wagtail] Page created: "Breads Cart" id=3 content_type=breads.BreadsIndexPage path=/breads-cart-test/
+[2026-12-15 14:15:55,219][85021][INFO][wagtail] Page edited: "Breads Cart" id=3 revision_id=1
+[2026-12-15 14:15:55,243][85021][INFO][wagtail] Published: "Breads Cart" pk=3 revision_id=1
+[2026-12-15 14:15:55,258][85021][INFO][wagtail] Page created: "Priced loaf" id=4 content_type=breads.BreadPage path=/breads-cart-test/priced-loaf/
+[2026-12-15 14:15:55,273][85021][INFO][wagtail] Page edited: "Priced loaf" id=4 revision_id=2
+[2026-12-15 14:15:55,296][85021][INFO][wagtail] Published: "Priced loaf" pk=4 revision_id=2
+[2026-12-15 14:15:55,309][85021][INFO][wagtail] Page created: "Second loaf" id=5 content_type=breads.BreadPage path=/breads-cart-test/second-loaf/
+[2026-12-15 14:15:55,324][85021][INFO][wagtail] Page edited: "Second loaf" id=5 revision_id=3
+[2026-12-15 14:15:55,347][85021][INFO][wagtail] Published: "Second loaf" pk=5 revision_id=3
+[2026-12-15 14:15:55,360][85021][INFO][wagtail] Page created: "Free loaf" id=6 content_type=breads.BreadPage path=/breads-cart-test/unpriced-loaf/
+[2026-12-15 14:15:55,373][85021][INFO][wagtail] Page edited: "Free loaf" id=6 revision_id=4
+[2026-12-15 14:15:55,394][85021][INFO][wagtail] Published: "Free loaf" pk=6 revision_id=4
+....[2026-12-15 14:15:55,493][85021][INFO][wagtail] Page created: "Breads Cart" id=3 content_type=breads.BreadsIndexPage path=/breads-cart-test/
+[2026-12-15 14:15:55,505][85021][INFO][wagtail] Page edited: "Breads Cart" id=3 revision_id=1
+[2026-12-15 14:15:55,527][85021][INFO][wagtail] Published: "Breads Cart" pk=3 revision_id=1
+[2026-12-15 14:15:55,539][85021][INFO][wagtail] Page created: "Priced loaf" id=4 content_type=breads.BreadPage path=/breads-cart-test/priced-loaf/
+[2026-12-15 14:15:55,552][85021][INFO][wagtail] Page edited: "Priced loaf" id=4 revision_id=2
+[2026-12-15 14:15:55,572][85021][INFO][wagtail] Published: "Priced loaf" pk=4 revision_id=2
+[2026-12-15 14:15:55,583][85021][INFO][wagtail] Page created: "Second loaf" id=5 content_type=breads.BreadPage path=/breads-cart-test/second-loaf/
+[2026-12-15 14:15:55,595][85021][INFO][wagtail] Page edited: "Second loaf" id=5 revision_id=3
+[2026-12-15 14:15:55,615][85021][INFO][wagtail] Published: "Second loaf" pk=5 revision_id=3
+[2026-12-15 14:15:55,626][85021][INFO][wagtail] Page created: "Free loaf" id=6 content_type=breads.BreadPage path=/breads-cart-test/unpriced-loaf/
+[2026-12-15 14:15:55,638][85021][INFO][wagtail] Page edited: "Free loaf" id=6 revision_id=4
+[2026-12-15 14:15:55,660][85021][INFO][wagtail] Published: "Free loaf" pk=6 revision_id=4
+[2026-12-15 14:15:55,665][85021][WARNING][django.security.csrf] Forbidden (CSRF cookie not set.): /cart/checkout/
+.[2026-12-15 14:15:55,669][85021][WARNING][django.request] Method Not Allowed (PUT): /cart/checkout/
+[2026-12-15 14:15:55,670][85021][WARNING][django.request] Method Not Allowed (DELETE): /cart/checkout/
+.[2026-12-15 14:15:55,684][85021][INFO][wagtail] Page created: "Breads Cart" id=3 content_type=breads.BreadsIndexPage path=/breads-cart-test/
+[2026-12-15 14:15:55,697][85021][INFO][wagtail] Page edited: "Breads Cart" id=3 revision_id=1
+[2026-12-15 14:15:55,713][85021][INFO][wagtail] Published: "Breads Cart" pk=3 revision_id=1
+[2026-12-15 14:15:55,724][85021][INFO][wagtail] Page created: "Priced loaf" id=4 content_type=breads.BreadPage path=/breads-cart-test/priced-loaf/
+[2026-12-15 14:15:55,735][85021][INFO][wagtail] Page edited: "Priced loaf" id=4 revision_id=2
+[2026-12-15 14:15:55,754][85021][INFO][wagtail] Published: "Priced loaf" pk=4 revision_id=2
+[2026-12-15 14:15:55,765][85021][INFO][wagtail] Page created: "Second loaf" id=5 content_type=breads.BreadPage path=/breads-cart-test/second-loaf/
+[2026-12-15 14:15:55,779][85021][INFO][wagtail] Page edited: "Second loaf" id=5 revision_id=3
+[2026-12-15 14:15:55,800][85021][INFO][wagtail] Published: "Second loaf" pk=5 revision_id=3
+[2026-12-15 14:15:55,812][85021][INFO][wagtail] Page created: "Free loaf" id=6 content_type=breads.BreadPage path=/breads-cart-test/unpriced-loaf/
+[2026-12-15 14:15:55,825][85021][INFO][wagtail] Page edited: "Free loaf" id=6 revision_id=4
+[2026-12-15 14:15:55,844][85021][INFO][wagtail] Published: "Free loaf" pk=6 revision_id=4
+.....[2026-12-15 14:15:55,940][85021][INFO][wagtail] Page created: "Breads Cart" id=3 content_type=breads.BreadsIndexPage path=/breads-cart-test/
+[2026-12-15 14:15:55,949][85021][INFO][wagtail] Page edited: "Breads Cart" id=3 revision_id=1
+[2026-12-15 14:15:55,965][85021][INFO][wagtail] Published: "Breads Cart" pk=3 revision_id=1
+[2026-12-15 14:15:55,975][85021][INFO][wagtail] Page created: "Priced loaf" id=4 content_type=breads.BreadPage path=/breads-cart-test/priced-loaf/
+[2026-12-15 14:15:55,987][85021][INFO][wagtail] Page edited: "Priced loaf" id=4 revision_id=2
+[2026-12-15 14:15:56,005][85021][INFO][wagtail] Published: "Priced loaf" pk=4 revision_id=2
+[2026-12-15 14:15:56,015][85021][INFO][wagtail] Page created: "Second loaf" id=5 content_type=breads.BreadPage path=/breads-cart-test/second-loaf/
+[2026-12-15 14:15:56,028][85021][INFO][wagtail] Page edited: "Second loaf" id=5 revision_id=3
+[2026-12-15 14:15:56,053][85021][INFO][wagtail] Published: "Second loaf" pk=5 revision_id=3
+[2026-12-15 14:15:56,066][85021][INFO][wagtail] Page created: "Free loaf" id=6 content_type=breads.BreadPage path=/breads-cart-test/unpriced-loaf/
+[2026-12-15 14:15:56,078][85021][INFO][wagtail] Page edited: "Free loaf" id=6 revision_id=4
+[2026-12-15 14:15:56,095][85021][INFO][wagtail] Published: "Free loaf" pk=6 revision_id=4
+..........
+----------------------------------------------------------------------
+Ran 145 tests in 11.281s
+
+OK (expected failures=1)
+Destroying test database for alias 'default'...
