@@ -1,29 +1,30 @@
-# Mock PayPal payment method
+# Place order, confirmation message and cart clearing
 
 ### Goal
 
-Selecting PayPal at checkout runs a mocked payment flow so the end-to-end journey can be demonstrated without a real PayPal integration.
+Submitting checkout creates a persisted order, shows a confirmation to the visitor, and empties the cart.
 
 ### Scope
 
-- When the visitor selects PayPal and submits checkout, a mock payment service returns a successful payment result with a generated transaction reference.
-- The payment step sits behind a small payment-provider interface so a real PayPal provider can replace the mock later.
-- The mock result is stored with the order as payment status and reference.
+- Create an Order model (billing and delivery details, payment method and status, created timestamp, order number) and OrderItem model (bread name and unit price snapshot, quantity, line total).
+- On successful submit: save the order, empty the session cart, show a confirmation page with the order number and a link back to the home page.
+- Order model and migration live in a new app (for example bakerydemo/orders/).
 
 ### Constraints
 
-- No call to any external PayPal API and no PayPal credentials are required.
-- The mock must be clearly labelled as mock in code and in the order record.
-- Code references: new module under bakerydemo/ (for example bakerydemo/payments/); the checkout view from the checkout story.
+- Prices are snapshotted on order items so later price changes do not alter past orders.
+- Cart is emptied only after the order is saved successfully.
+- A failed payment or validation error keeps the cart intact.
 
 ### Acceptance criteria
 
-- AC-1: Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made.
-- AC-2: Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order.
-- AC-3: Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view.
-- AC-4: Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock).
+- AC-1: Given a valid checkout, When the visitor submits the order, Then an Order and its OrderItems are saved with the snapshotted unit prices and totals.
+- AC-2: Given a successful order, When the confirmation page renders, Then it shows a confirmation message, the order number and a link to the home page.
+- AC-3: Given a successful order, When the visitor opens the cart icon afterwards, Then the cart is empty and the count shows 0.
+- AC-4: Given a payment failure or form error, When the visitor submits, Then no order is marked as completed and the cart still contains its items.
+- AC-5: Given a bread price is changed in the admin after an order was placed, When the old order is viewed, Then its items keep the original price.
 
 ### Non-goals
 
-- Real PayPal sandbox or production integration.
-- Refunds, partial payments or webhooks.
+- Order confirmation emails.
+- Order editing or cancellation by the customer.
