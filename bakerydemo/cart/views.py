@@ -148,6 +148,7 @@ def checkout_view(request: HttpRequest) -> HttpResponse:
                 payment_provider=provider.key,
                 payment_method_label=provider.label,
                 payment_status=result.status,
+                status="paid" if result.status == "paid" else "new",
                 payment_reference=result.reference,
             )
             request.session["checkout"] = cleaned
