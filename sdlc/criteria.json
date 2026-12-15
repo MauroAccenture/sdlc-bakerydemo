@@ -1,0 +1,22 @@
+[
+  {
+    "id": "AC-1",
+    "text": "Given a valid checkout, When the visitor submits the order, Then an Order and its OrderItems are saved with the snapshotted unit prices and totals."
+  },
+  {
+    "id": "AC-2",
+    "text": "Given a successful order, When the confirmation page renders, Then it shows a confirmation message, the order number and a link to the home page."
+  },
+  {
+    "id": "AC-3",
+    "text": "Given a successful order, When the visitor opens the cart icon afterwards, Then the cart is empty and the count shows 0."
+  },
+  {
+    "id": "AC-4",
+    "text": "Given a payment failure or form error, When the visitor submits, Then no order is marked as completed and the cart still contains its items."
+  },
+  {
+    "id": "AC-5",
+    "text": "Given a bread price is changed in the admin after an order was placed, When the old order is viewed, Then its items keep the original price."
+  }
+]
