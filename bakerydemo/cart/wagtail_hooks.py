@@ -2,7 +2,7 @@ from wagtail import hooks
 from wagtail.admin.panels import FieldPanel
 from wagtail.admin.viewsets.model import ModelViewSet
 
-from bakerydemo.cart.models import Order
+from bakerydemo.orders.models import Order
 
 
 class OrderViewSet(ModelViewSet):
@@ -13,6 +13,8 @@ class OrderViewSet(ModelViewSet):
     inspect_view_enabled = True
     list_display = (
         "id",
+        "order_number",
+        "status",
         "billing_email",
         "total",
         "payment_method_label",
@@ -21,6 +23,8 @@ class OrderViewSet(ModelViewSet):
         "created_at",
     )
     inspect_view_fields = (
+        "order_number",
+        "status",
         "created_at",
         "billing_email",
         "total",

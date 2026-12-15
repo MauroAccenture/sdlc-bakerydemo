@@ -10,4 +10,9 @@ urlpatterns = [
     path("update/<int:page_id>/", views.update_view, name="update"),
     path("remove/<int:page_id>/", views.remove_view, name="remove"),
     path("checkout/", views.checkout_view, name="checkout"),
+    path(
+        "confirmation/<str:order_number>/",
+        views.order_confirmation_view,
+        name="order_confirmation",
+    ),
 ]

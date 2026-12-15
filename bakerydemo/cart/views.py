@@ -1,6 +1,8 @@
+import logging
 from decimal import Decimal
 
 from django.contrib import messages
+from django.db import DatabaseError, transaction
 from django.http import (
     Http404,
     HttpRequest,
@@ -19,11 +21,21 @@ from django.views.decorators.http import (
 
 from bakerydemo.breads.models import BreadPage, BreadsIndexPage
 from bakerydemo.cart.forms import CheckoutForm
-from bakerydemo.cart.models import Order
 from bakerydemo.cart.session_cart import Cart
+from bakerydemo.orders.models import Order, OrderItem
 from bakerydemo.payments import get_provider
 
+logger = logging.getLogger(__name__)
+
 CENT = Decimal("0.01")
+ADDRESS_NAMES = (
+    "first_name",
+    "last_name",
+    "address_line1",
+    "city",
+    "postal_code",
+    "country",
+)
 
 
 def _safe_redirect(request: HttpRequest) -> HttpResponseRedirect:
@@ -106,7 +118,8 @@ def remove_view(request: HttpRequest, page_id: int) -> HttpResponse:
 
 @require_http_methods(["GET", "POST"])
 def checkout_view(request: HttpRequest) -> HttpResponse:
-    lines, grand_total = _build_lines(Cart(request))
+    cart = Cart(request)
+    lines, grand_total = _build_lines(cart)
     if not lines:
         messages.info(
             request, "Your cart is empty. Add some items before checking out."
@@ -122,43 +135,66 @@ def checkout_view(request: HttpRequest) -> HttpResponse:
                 "payment_method", "Payment could not be processed. Please try again."
             )
         else:
-            Order.objects.create(
-                billing_email=cleaned["billing_email"],
-                billing={
-                    key: value
-                    for key, value in cleaned.items()
-                    if key.startswith("billing_")
-                },
-                delivery={
-                    key: value
-                    for key, value in cleaned.items()
-                    if key.startswith("delivery_")
-                },
-                lines=[
-                    {
-                        "title": line["page"].title,
-                        "quantity": line["quantity"],
-                        "unit_price": str(line["unit_price"]),
-                        "line_total": str(line["line_total"]),
-                    }
-                    for line in lines
-                ],
-                total=grand_total,
-                currency="EUR",
-                payment_provider=provider.key,
-                payment_method_label=provider.label,
-                payment_status=result.status,
-                payment_reference=result.reference,
+            use_billing = cleaned.get("same_as_billing") or not any(
+                cleaned.get(f"delivery_{name}") for name in ADDRESS_NAMES
             )
-            request.session["checkout"] = cleaned
-            messages.success(request, "Your checkout details have been saved.")
-            messages.success(
-                request,
-                f"Payment received via {provider.label}. Reference: {result.reference}",
+            source = "billing" if use_billing else "delivery"
+            address = {
+                f"billing_{name}": cleaned[f"billing_{name}"] for name in ADDRESS_NAMES
+            }
+            address.update(
+                {
+                    f"delivery_{name}": cleaned[f"{source}_{name}"]
+                    for name in ADDRESS_NAMES
+                }
             )
-            return HttpResponseRedirect(reverse("cart:checkout"))
+            try:
+                with transaction.atomic():
+                    order = Order.objects.create(
+                        status="completed",
+                        billing_email=cleaned["billing_email"],
+                        total=grand_total,
+                        currency="EUR",
+                        payment_provider=provider.key,
+                        payment_method_label=provider.label,
+                        payment_status=result.status,
+                        payment_reference=result.reference,
+                        **address,
+                    )
+                    OrderItem.objects.bulk_create(
+                        [
+                            OrderItem(
+                                order=order,
+                                bread_name=line["page"].title,
+                                unit_price=line["unit_price"],
+                                quantity=line["quantity"],
+                                line_total=line["line_total"],
+                            )
+                            for line in lines
+                        ]
+                    )
+            except DatabaseError:
+                logger.exception("Order could not be saved")
+                form.add_error(None, "We could not save your order. Please try again.")
+            else:
+                cart.clear()
+                request.session["checkout"] = cleaned
+                request.session["last_order_number"] = order.order_number
+                return HttpResponseRedirect(
+                    reverse("cart:order_confirmation", args=[order.order_number])
+                )
     return render(
         request,
         "cart/checkout.html",
         {"form": form, "lines": lines, "grand_total": grand_total},
     )
+
+
+@require_GET
+def order_confirmation_view(request: HttpRequest, order_number: str) -> HttpResponse:
+    if request.session.get("last_order_number") != order_number:
+        return HttpResponseRedirect("/")
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items"), order_number=order_number
+    )
+    return render(request, "cart/order_confirmation.html", {"order": order})

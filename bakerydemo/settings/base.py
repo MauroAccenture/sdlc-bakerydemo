@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "bakerydemo.blog",
     "bakerydemo.breads",
     "bakerydemo.cart",
+    "bakerydemo.orders",
     "bakerydemo.locations",
     "bakerydemo.recipes",
     "bakerydemo.search",

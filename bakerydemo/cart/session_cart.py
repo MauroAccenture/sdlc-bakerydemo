@@ -81,5 +81,10 @@ class Cart:
         if removed:
             self._save()
 
+    def clear(self) -> None:
+        self.lines = {}
+        self.session.pop(SESSION_KEY, None)
+        self.session.modified = True
+
     def count(self) -> int:
         return sum(line["quantity"] for line in self.lines.values())

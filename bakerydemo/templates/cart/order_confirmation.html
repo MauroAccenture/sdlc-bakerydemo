@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container">
+        <h1>Thank you for your order</h1>
+        <p role="status">Your order has been placed.</p>
+        <p>Order number: <strong>{{ order.order_number }}</strong></p>
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">Unit price</th>
+                    <th scope="col">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.bread_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>&euro;{{ item.unit_price|floatformat:2 }}</td>
+                        <td>&euro;{{ item.line_total|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3">Total</th>
+                    <td>&euro;{{ order.total|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        </table>
+        <p><a href="/">Back to the home page</a></p>
+    </div>
+{% endblock content %}
