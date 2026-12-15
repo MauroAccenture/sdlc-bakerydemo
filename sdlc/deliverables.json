@@ -1,16 +1,11 @@
 {
   "deliverables": [
-    {
-      "path": "bakerydemo/templates/breads/bread_page.html",
-      "type": "MODIFY",
-      "description": "Render the Gluten free title and Yes/false value unconditionally.",
-      "agent": "Coder"
-    },
-    {
-      "path": "bakerydemo/breads/tests/test_gluten_free.py",
-      "type": "MODIFY",
-      "description": "Replace the label-absent-when-false test and add tests for always-visible Yes/false and unchanged index page.",
-      "agent": "Tester"
-    }
+    {"path": "bakerydemo/breads/models.py", "type": "MODIFY", "description": "Add nullable non-negative DecimalField price to BreadPage with admin panel and API field.", "agent": "Coder"},
+    {"path": "bakerydemo/breads/migrations/0013_breadpage_price.py", "type": "CREATE", "description": "Schema migration adding the price column.", "agent": "Coder"},
+    {"path": "bakerydemo/breads/migrations/0014_set_demo_bread_prices.py", "type": "CREATE", "description": "Idempotent, reversible data migration setting random prices only where price is NULL.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/breads/bread_page.html", "type": "MODIFY", "description": "Show the price in the bread detail meta block.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/includes/card/listing-card.html", "type": "MODIFY", "description": "Show an optional price line on cards when show_price is passed.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/breads/breads_index_page.html", "type": "MODIFY", "description": "Pass show_price=True to the listing card include.", "agent": "Coder"},
+    {"path": "bakerydemo/breads/tests/test_price.py", "type": "CREATE", "description": "Tests for price field, validation, migration and rendering (AC-1 to AC-5).", "agent": "Tester"}
   ]
 }

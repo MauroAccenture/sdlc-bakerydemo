@@ -14856,6 +14856,7 @@
       "body": "[{\"type\": \"details_block\", \"value\": {\"summary\": \"Why is it called Anadama bread?\", \"content\": \"<p>One folk tale traces the name to a fisherman\\u2019s exasperated remark about his wife, Anna, when he used leftover cornmeal and molasses to make bread.</p>\", \"open\": false}, \"id\": \"ac1ceb7f-62c4-46a2-9183-399d0d0dcee8\"}]",
       "origin": 3,
       "bread_type": 4,
+      "price": "2.00",
       "ingredients": [8, 6, 7, 2, 5, 3, 1]
     }
   },
@@ -14868,6 +14869,7 @@
       "body": "[]",
       "origin": 4,
       "bread_type": 5,
+      "price": "9.35",
       "ingredients": [8, 11, 10, 12, 9, 2, 5, 1]
     }
   },
@@ -14880,6 +14882,7 @@
       "body": "[]",
       "origin": 5,
       "bread_type": 6,
+      "price": "3.70",
       "ingredients": [14, 13, 9, 5, 3, 1]
     }
   },
@@ -14892,6 +14895,7 @@
       "body": "[]",
       "origin": 6,
       "bread_type": 7,
+      "price": "10.05",
       "ingredients": [8, 15, 6, 5, 3]
     }
   },
@@ -14904,6 +14908,7 @@
       "body": "[]",
       "origin": 8,
       "bread_type": 4,
+      "price": "4.40",
       "ingredients": [11, 17, 16, 9, 2, 5, 3, 1]
     }
   },
@@ -14916,6 +14921,7 @@
       "body": "[]",
       "origin": 9,
       "bread_type": 4,
+      "price": "11.75",
       "ingredients": [2, 5, 3, 1]
     }
   },
@@ -14928,6 +14934,7 @@
       "body": "[]",
       "origin": 11,
       "bread_type": 2,
+      "price": "5.10",
       "ingredients": [24, 14, 19, 5]
     }
   },
@@ -14940,6 +14947,7 @@
       "body": "[]",
       "origin": 18,
       "bread_type": 11,
+      "price": "12.45",
       "ingredients": [18, 5, 3]
     }
   },
@@ -14952,6 +14960,7 @@
       "body": "[]",
       "origin": 21,
       "bread_type": 14,
+      "price": "6.80",
       "ingredients": [19, 20, 5, 3]
     }
   },
@@ -14964,6 +14973,7 @@
       "body": "[]",
       "origin": 12,
       "bread_type": 16,
+      "price": "13.15",
       "ingredients": [21, 7, 23, 22, 5, 3, 1]
     }
   },
@@ -14976,6 +14986,7 @@
       "body": "[{\"type\": \"embed_block\", \"value\": \"https://www.youtube.com/watch?v=mwrGSfiB1Mg\", \"id\": \"90411c51-e84c-421e-aae0-d190e8430281\"}]",
       "origin": 24,
       "bread_type": 2,
+      "price": "7.50",
       "ingredients": [27, 26, 19, 25, 20, 5, 3]
     }
   },

@@ -1,30 +1,30 @@
-# Always show the gluten-free attribute on bread detail pages
+# Add prices to bread products
 
 ### Goal
 
-On the bread detail page, the "Gluten free" attribute is always visible. When gluten_free is true it shows "Yes"; when it is false (explicitly set or never ticked) it shows "false". Visitors see a value for every bread item.
+Each bread page has a price so that visitors can see what a product costs and the cart can compute totals.
 
 ### Scope
 
-- Edit `bakerydemo/templates/breads/bread_page.html`: the block at lines 35-38 (indexed snapshot f0c92774a3) wraps the "Gluten free" title and the "Yes" value in `{% if page.gluten_free %}`. Render the title and value unconditionally.
-- Value rendering: "Yes" when `page.gluten_free` is true, "false" otherwise.
-- Applies to every BreadPage, including pages never edited in the admin and pages explicitly set to false.
+- Add a price field (decimal, currency EUR, non-negative) to BreadPage, editable in the Wagtail admin.
+- Add a Django migration that sets a reasonably random price for every existing bread page so the demo has prices out of the box; the admin can change them later.
+- Show the price on the bread individual page and on the bread listing cards.
 
 ### Constraints
 
-- Display-only change: no model field change, no migration, no data change. `BreadPage.gluten_free` stays a BooleanField with default False.
-- Keep the existing `bread-detail__meta-title` and `bread-detail__meta-content` markup classes.
-- Do not change the admin editor field or its label/help text.
+- Prices are stored as decimals, never floats.
+- The migration must be idempotent and reversible, and must not overwrite a price already set by an admin.
+- Code references: bakerydemo/breads/models.py (BreadPage), bakerydemo/breads/migrations/ (latest 0012_breadpage_gluten_free.py), bakerydemo/templates/breads/bread_page.html, bakerydemo/templates/breads/breads_index_page.html. Indexed snapshot f0c92774a3 has no price code.
 
 ### Acceptance criteria
 
-- AC-1: Given a bread page with gluten_free set to True, When its detail page is rendered, Then the page shows the "Gluten free" title followed by the value "Yes".
-- AC-2: Given a bread page with gluten_free explicitly set to False, When its detail page is rendered, Then the page shows the "Gluten free" title followed by the value "false".
-- AC-3: Given a bread page created without touching the gluten-free tick (stored default False), When its detail page is rendered, Then the page shows the "Gluten free" title followed by the value "false".
-- AC-4: Given any bread page, When the breads index page is rendered, Then its output is unchanged by this story.
+- AC-1: Given a bread page in the admin, When an editor enters a price of 4.50 and publishes, Then the price is stored and shown on the bread page.
+- AC-2: Given a database with existing bread pages, When the migration runs, Then every bread page without a price gets a random price between 2.00 and 15.00 with two decimals.
+- AC-3: Given an admin has changed a price, When the migration is re-run or reversed, Then the admin-set price is not overwritten.
+- AC-4: Given a negative price is entered in the admin, When the page is saved, Then validation rejects it with an error message.
+- AC-5: Given the breads listing page, When it renders, Then each bread card shows its price.
 
 ### Non-goals
 
-- Changing the breads index listing, API or JSON output.
-- Changing the model default, backfilling data, or adding a migration.
-- Changing the false wording to "No" or changing the label from "Gluten free".
+- Currency conversion, tax calculation, discounts or promotions.
+- Variants or sizes with different prices.

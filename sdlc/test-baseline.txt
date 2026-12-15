@@ -1,80 +1,81 @@
-33:16,695][224033][INFO][wagtail] Page created: "First Post" id=4 content_type=blog.BlogPage path=/home/blog/first-post/
-[2026-12-14 15:33:16,707][224033][INFO][wagtail] Page edited: "First Post" id=4 revision_id=1
-[2026-12-14 15:33:16,726][224033][INFO][wagtail] Published: "First Post" pk=4 revision_id=1
-[2026-12-14 15:33:16,737][224033][INFO][wagtail] Page created: "Other Post" id=5 content_type=blog.BlogPage path=/home/blog/other-post/
-...[2026-12-14 15:33:16,805][224033][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
-[2026-12-14 15:33:16,814][224033][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
-[2026-12-14 15:33:16,828][224033][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
-[2026-12-14 15:33:16,837][224033][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
-[2026-12-14 15:33:16,846][224033][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
-[2026-12-14 15:33:16,860][224033][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
-[2026-12-14 15:33:16,868][224033][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
-[2026-12-14 15:33:16,876][224033][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
-[2026-12-14 15:33:16,890][224033][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
-[2026-12-14 15:33:16,899][224033][WARNING][django.request] Method Not Allowed: /api/v2/pages/4/
-[2026-12-14 15:33:16,901][224033][WARNING][django.request] Method Not Allowed: /api/v2/pages/4/
-....[2026-12-14 15:33:16,964][224033][WARNING][django.request] Not Found: /api/v2/pages/999999/
-.[2026-12-14 15:33:16,976][224033][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
-[2026-12-14 15:33:16,985][224033][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
-[2026-12-14 15:33:16,998][224033][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
-[2026-12-14 15:33:17,006][224033][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
-[2026-12-14 15:33:17,015][224033][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
-[2026-12-14 15:33:17,029][224033][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
-[2026-12-14 15:33:17,037][224033][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
-[2026-12-14 15:33:17,045][224033][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
-[2026-12-14 15:33:17,058][224033][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
-..[2026-12-14 15:33:17,121][224033][INFO][wagtail] Page created: "Full meta" id=6 content_type=breads.BreadPage path=/breads-gf-test/full-meta/
-[2026-12-14 15:33:17,130][224033][INFO][wagtail] Page edited: "Full meta" id=6 revision_id=4
-[2026-12-14 15:33:17,148][224033][INFO][wagtail] Published: "Full meta" pk=6 revision_id=4
-[2026-12-14 15:33:17,156][224033][INFO][wagtail] Page edited: "Full meta" id=6 revision_id=5
-[2026-12-14 15:33:17,173][224033][INFO][wagtail] Published: "Full meta" pk=6 revision_id=5
-.[2026-12-14 15:33:17,202][224033][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
-[2026-12-14 15:33:17,209][224033][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
-[2026-12-14 15:33:17,221][224033][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
-[2026-12-14 15:33:17,229][224033][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
-[2026-12-14 15:33:17,239][224033][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
-[2026-12-14 15:33:17,254][224033][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
-[2026-12-14 15:33:17,262][224033][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
-[2026-12-14 15:33:17,269][224033][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
-[2026-12-14 15:33:17,282][224033][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
-[2026-12-14 15:33:17,302][224033][INFO][wagtail] Page created: "Posted bread" id=6 content_type=breads.BreadPage path=/breads-gf-test/posted-untouched/
-[2026-12-14 15:33:17,312][224033][INFO][wagtail] Page edited: "Posted bread" id=6 revision_id=4
-[2026-12-14 15:33:17,331][224033][INFO][wagtail] Published: "Posted bread" pk=6 revision_id=4
-...[2026-12-14 15:33:17,361][224033][INFO][wagtail] Page created: "Posted bread" id=6 content_type=breads.BreadPage path=/breads-gf-test/posted-ticked/
-[2026-12-14 15:33:17,371][224033][INFO][wagtail] Page edited: "Posted bread" id=6 revision_id=4
-[2026-12-14 15:33:17,385][224033][INFO][wagtail] Published: "Posted bread" pk=6 revision_id=4
-.[2026-12-14 15:33:17,399][224033][INFO][wagtail] Page created: "Edit me" id=6 content_type=breads.BreadPage path=/breads-gf-test/edit-me/
-[2026-12-14 15:33:17,406][224033][INFO][wagtail] Page edited: "Edit me" id=6 revision_id=4
-[2026-12-14 15:33:17,420][224033][INFO][wagtail] Published: "Edit me" pk=6 revision_id=4
-[2026-12-14 15:33:17,439][224033][INFO][wagtail] Page edited: "Edit me" id=6 revision_id=5
-[2026-12-14 15:33:17,456][224033][INFO][wagtail] Published: "Edit me" pk=6 revision_id=5
-.[2026-12-14 15:33:17,472][224033][INFO][wagtail] Page created: "Untick me" id=6 content_type=breads.BreadPage path=/breads-gf-test/untick-me/
-[2026-12-14 15:33:17,480][224033][INFO][wagtail] Page edited: "Untick me" id=6 revision_id=4
-[2026-12-14 15:33:17,493][224033][INFO][wagtail] Published: "Untick me" pk=6 revision_id=4
-[2026-12-14 15:33:17,624][224033][INFO][wagtail] Page edited: "Untick me" id=6 revision_id=5
-[2026-12-14 15:33:17,643][224033][INFO][wagtail] Published: "Untick me" pk=6 revision_id=5
-.[2026-12-14 15:33:17,654][224033][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
-[2026-12-14 15:33:17,662][224033][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
-[2026-12-14 15:33:17,674][224033][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
-[2026-12-14 15:33:17,684][224033][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
-[2026-12-14 15:33:17,694][224033][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
-[2026-12-14 15:33:17,706][224033][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
-[2026-12-14 15:33:17,714][224033][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
-[2026-12-14 15:33:17,725][224033][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
-[2026-12-14 15:33:17,740][224033][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
-...[2026-12-14 15:33:17,839][224033][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
-[2026-12-14 15:33:17,846][224033][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
-[2026-12-14 15:33:17,859][224033][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
-[2026-12-14 15:33:17,866][224033][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
-[2026-12-14 15:33:17,874][224033][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
-[2026-12-14 15:33:17,889][224033][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
-[2026-12-14 15:33:17,896][224033][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
-[2026-12-14 15:33:17,907][224033][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
-[2026-12-14 15:33:17,921][224033][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
-[2026-12-14 15:33:17,933][224033][INFO][wagtail] Page created: "Default" id=6 content_type=breads.BreadPage path=/breads-gf-test/default-bread/
+log" id=3 content_type=blog.BlogIndexPage path=/home/blog/
+[2026-12-15 12:30:54,076][44220][INFO][wagtail] Page created: "First Post" id=4 content_type=blog.BlogPage path=/home/blog/first-post/
+[2026-12-15 12:30:54,095][44220][INFO][wagtail] Page edited: "First Post" id=4 revision_id=1
+[2026-12-15 12:30:54,119][44220][INFO][wagtail] Published: "First Post" pk=4 revision_id=1
+[2026-12-15 12:30:54,135][44220][INFO][wagtail] Page created: "Other Post" id=5 content_type=blog.BlogPage path=/home/blog/other-post/
+...[2026-12-15 12:30:54,255][44220][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
+[2026-12-15 12:30:54,268][44220][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
+[2026-12-15 12:30:54,294][44220][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
+[2026-12-15 12:30:54,309][44220][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
+[2026-12-15 12:30:54,324][44220][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
+[2026-12-15 12:30:54,350][44220][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
+[2026-12-15 12:30:54,364][44220][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
+[2026-12-15 12:30:54,377][44220][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
+[2026-12-15 12:30:54,400][44220][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
+[2026-12-15 12:30:54,413][44220][WARNING][django.request] Method Not Allowed: /api/v2/pages/4/
+[2026-12-15 12:30:54,415][44220][WARNING][django.request] Method Not Allowed: /api/v2/pages/4/
+....[2026-12-15 12:30:54,496][44220][WARNING][django.request] Not Found: /api/v2/pages/999999/
+.[2026-12-15 12:30:54,513][44220][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
+[2026-12-15 12:30:54,526][44220][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
+[2026-12-15 12:30:54,546][44220][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
+[2026-12-15 12:30:54,559][44220][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
+[2026-12-15 12:30:54,572][44220][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
+[2026-12-15 12:30:54,595][44220][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
+[2026-12-15 12:30:54,608][44220][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
+[2026-12-15 12:30:54,623][44220][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
+[2026-12-15 12:30:54,643][44220][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
+..[2026-12-15 12:30:54,734][44220][INFO][wagtail] Page created: "Full meta" id=6 content_type=breads.BreadPage path=/breads-gf-test/full-meta/
+[2026-12-15 12:30:54,748][44220][INFO][wagtail] Page edited: "Full meta" id=6 revision_id=4
+[2026-12-15 12:30:54,771][44220][INFO][wagtail] Published: "Full meta" pk=6 revision_id=4
+[2026-12-15 12:30:54,786][44220][INFO][wagtail] Page edited: "Full meta" id=6 revision_id=5
+[2026-12-15 12:30:54,812][44220][INFO][wagtail] Published: "Full meta" pk=6 revision_id=5
+.[2026-12-15 12:30:54,851][44220][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
+[2026-12-15 12:30:54,863][44220][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
+[2026-12-15 12:30:54,881][44220][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
+[2026-12-15 12:30:54,893][44220][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
+[2026-12-15 12:30:54,906][44220][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
+[2026-12-15 12:30:54,928][44220][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
+[2026-12-15 12:30:54,943][44220][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
+[2026-12-15 12:30:54,960][44220][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
+[2026-12-15 12:30:54,985][44220][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
+[2026-12-15 12:30:55,011][44220][INFO][wagtail] Page created: "Posted bread" id=6 content_type=breads.BreadPage path=/breads-gf-test/posted-untouched/
+[2026-12-15 12:30:55,027][44220][INFO][wagtail] Page edited: "Posted bread" id=6 revision_id=4
+[2026-12-15 12:30:55,049][44220][INFO][wagtail] Published: "Posted bread" pk=6 revision_id=4
+...[2026-12-15 12:30:55,097][44220][INFO][wagtail] Page created: "Posted bread" id=6 content_type=breads.BreadPage path=/breads-gf-test/posted-ticked/
+[2026-12-15 12:30:55,115][44220][INFO][wagtail] Page edited: "Posted bread" id=6 revision_id=4
+[2026-12-15 12:30:55,138][44220][INFO][wagtail] Published: "Posted bread" pk=6 revision_id=4
+.[2026-12-15 12:30:55,160][44220][INFO][wagtail] Page created: "Edit me" id=6 content_type=breads.BreadPage path=/breads-gf-test/edit-me/
+[2026-12-15 12:30:55,172][44220][INFO][wagtail] Page edited: "Edit me" id=6 revision_id=4
+[2026-12-15 12:30:55,192][44220][INFO][wagtail] Published: "Edit me" pk=6 revision_id=4
+[2026-12-15 12:30:55,224][44220][INFO][wagtail] Page edited: "Edit me" id=6 revision_id=5
+[2026-12-15 12:30:55,249][44220][INFO][wagtail] Published: "Edit me" pk=6 revision_id=5
+.[2026-12-15 12:30:55,276][44220][INFO][wagtail] Page created: "Untick me" id=6 content_type=breads.BreadPage path=/breads-gf-test/untick-me/
+[2026-12-15 12:30:55,289][44220][INFO][wagtail] Page edited: "Untick me" id=6 revision_id=4
+[2026-12-15 12:30:55,312][44220][INFO][wagtail] Published: "Untick me" pk=6 revision_id=4
+[2026-12-15 12:30:55,341][44220][INFO][wagtail] Page edited: "Untick me" id=6 revision_id=5
+[2026-12-15 12:30:55,365][44220][INFO][wagtail] Published: "Untick me" pk=6 revision_id=5
+.[2026-12-15 12:30:55,389][44220][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
+[2026-12-15 12:30:55,406][44220][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
+[2026-12-15 12:30:55,428][44220][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
+[2026-12-15 12:30:55,440][44220][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
+[2026-12-15 12:30:55,456][44220][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
+[2026-12-15 12:30:55,482][44220][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
+[2026-12-15 12:30:55,504][44220][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
+[2026-12-15 12:30:55,525][44220][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
+[2026-12-15 12:30:55,551][44220][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
+...[2026-12-15 12:30:55,947][44220][INFO][wagtail] Page created: "Breads GF" id=3 content_type=breads.BreadsIndexPage path=/breads-gf-test/
+[2026-12-15 12:30:55,963][44220][INFO][wagtail] Page edited: "Breads GF" id=3 revision_id=1
+[2026-12-15 12:30:55,992][44220][INFO][wagtail] Published: "Breads GF" pk=3 revision_id=1
+[2026-12-15 12:30:56,007][44220][INFO][wagtail] Page created: "Rye GF" id=4 content_type=breads.BreadPage path=/breads-gf-test/rye-gf/
+[2026-12-15 12:30:56,025][44220][INFO][wagtail] Page edited: "Rye GF" id=4 revision_id=2
+[2026-12-15 12:30:56,048][44220][INFO][wagtail] Published: "Rye GF" pk=4 revision_id=2
+[2026-12-15 12:30:56,062][44220][INFO][wagtail] Page created: "Wheat" id=5 content_type=breads.BreadPage path=/breads-gf-test/wheat-plain/
+[2026-12-15 12:30:56,077][44220][INFO][wagtail] Page edited: "Wheat" id=5 revision_id=3
+[2026-12-15 12:30:56,098][44220][INFO][wagtail] Published: "Wheat" pk=5 revision_id=3
+[2026-12-15 12:30:56,116][44220][INFO][wagtail] Page created: "Default" id=6 content_type=breads.BreadPage path=/breads-gf-test/default-bread/
 ...
 ----------------------------------------------------------------------
-Ran 31 tests in 2.286s
+Ran 31 tests in 3.838s
 
 OK
 Destroying test database for alias 'default'...

@@ -269,4 +269,6 @@ class GlutenFreeMigrationTest(GlutenFreeTestBase):
     def test_ac6_migration_0012_is_latest_breads_leaf(self):
         loader = MigrationLoader(connection)
         leaves = [n for n in loader.graph.leaf_nodes() if n[0] == "breads"]
-        self.assertEqual(leaves, [("breads", "0012_breadpage_gluten_free")])
+        self.assertEqual(len(leaves), 1)
+        ancestors = loader.graph.forwards_plan(leaves[0])
+        self.assertIn(("breads", "0012_breadpage_gluten_free"), ancestors)

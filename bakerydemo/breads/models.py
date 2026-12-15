@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from django import forms
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.core.validators import MinValueValidator
 from django.db import models
 from modelcluster.fields import ParentalManyToManyField
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
@@ -155,6 +158,15 @@ class BreadPage(Page):
         verbose_name="Gluten free",
         help_text="Tick if this bread is gluten free.",
     )
+    price = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        verbose_name="Price (EUR)",
+        help_text="Price in euros, for example 4.50. Must not be negative.",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("introduction"),
@@ -163,6 +175,7 @@ class BreadPage(Page):
         FieldPanel("origin"),
         FieldPanel("bread_type"),
         FieldPanel("gluten_free"),
+        FieldPanel("price"),
         MultiFieldPanel(
             [
                 FieldPanel(
@@ -189,6 +202,7 @@ class BreadPage(Page):
         APIField("origin"),
         APIField("bread_type"),
         APIField("gluten_free"),
+        APIField("price"),
         APIField("ingredients"),
         APIField(
             "image_hero",

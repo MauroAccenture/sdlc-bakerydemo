@@ -34,6 +34,10 @@
                             {% endif %}
                             <p class="bread-detail__meta-title">Gluten free</p>
                             <p class="bread-detail__meta-content">{% if page.gluten_free %}Yes{% else %}false{% endif %}</p>
+                            {% if page.price is not None %}
+                                <p class="bread-detail__meta-title">Price</p>
+                                <p class="bread-detail__meta-content">&euro;{{ page.price|floatformat:2 }}</p>
+                            {% endif %}
                             {% with ingredients=page.ordered_ingredients %}
                                 {% if ingredients %}
                                     <p class="bread-detail__meta-title">Ingredients</p>

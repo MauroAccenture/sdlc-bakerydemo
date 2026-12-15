@@ -29,6 +29,9 @@
                     {% endif %}
                 </table>
             {% endif %}
+            {% if show_price and page.price is not None %}
+                <p class="listing-card__price">&euro;{{ page.price|floatformat:2 }}</p>
+            {% endif %}
         </div>
     </a>
 </div>
