@@ -1,0 +1,56 @@
+[
+  {
+    "criterion": "AC-1",
+    "text": "Given an anonymous visitor on a bread page, When they click Add to cart, Then the cart icon count increases by one and the item appears in the cart.",
+    "probes": [
+      "home-has-header-cart",
+      "add-requires-post"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "verified"
+  },
+  {
+    "criterion": "AC-2",
+    "text": "Given a bread already in the cart, When the visitor clicks Add to cart on the listing page, Then its quantity increases by one and no duplicate line is created.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-3",
+    "text": "Given items in the cart, When the visitor changes a quantity to 0 or clicks remove, Then the item is removed and totals are recalculated.",
+    "probes": [
+      "update-requires-post",
+      "remove-requires-post",
+      "checkout-page"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "verified"
+  },
+  {
+    "criterion": "AC-4",
+    "text": "Given a visitor closes and reopens the browser within the session lifetime, When they open the cart, Then the items are still there.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-5",
+    "text": "Given an empty cart, When the visitor opens the cart page, Then an empty-state message is shown with a link back to the breads listing.",
+    "probes": [
+      "cart-page-empty"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "verified"
+  }
+]
