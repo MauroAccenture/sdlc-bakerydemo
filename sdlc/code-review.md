@@ -4,36 +4,39 @@
 REJECTED
 
 ## Summary
-The orders app, the atomic save, the clear-after-commit and the session-gated confirmation view match the design. Two blocking problems remain. First, `app/bakerydemo/cart/models.py` on disk still defines the old `cart.Order` model, although the build summary says it was removed. Migration `cart/0002_delete_order` deletes that model, so state and models disagree and `makemigrations --check` would propose a `cart/0003` that recreates it. Second, the runtime check is FAILED and is treated as ground truth. The 200 on the probe looks like a probe that followed the redirect (the service log shows 302 then GET /), but it has to be re-run and pass.
+The implementation matches the design. It adds the orders app with Order and OrderItem models, and a migration that creates them. cart.Order is removed with a DeleteModel migration. Checkout saves the order and items in one transaction, clears the cart only after commit, and redirects to a session-gated confirmation view. The template, URL route, admin hook and Cart.clear() are all in place. I found no code defects. The runtime check, however, is FAILED, and the rules treat that as ground truth, so the verdict is REJECTED. The failing probe is `confirmation-unknown-order-redirects-home`. It expected HTTP 302 and got 200. The service log shows the server returned `GET /cart/confirmation/BK-NOSUCH99/ 302` and then served `GET / 200`. The probe therefore appears to have followed the redirect, which would make this a probe-configuration artifact and not an application bug. I could not confirm that from the code alone, so the failure still blocks. Re-run the runtime check with redirects disabled for that probe, or with the expected status set to 200 and a final URL of `/`.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| critical | bakerydemo/cart/models.py | whole file | The file still contains the full `Order` model (JSON billing/delivery/lines). The design and build summary require it to be removed. It conflicts with migration `cart/0002_delete_order` and makes `makemigrations --check` fail (generates cart/0003 "Create model Order"). The summary's claim "removed, module docstring only" does not match the file. | Replace the content with a module docstring only (no model). Re-run `makemigrations --check` and the tests. |
-| critical | sdlc/runtime-check.md | probe `confirmation-unknown-order-redirects-home` | Runtime check FAILED: GET /cart/confirmation/BK-NOSUCH99/ returned HTTP 200, expected 302. The service log shows 302 followed by GET /, so the probe probably followed the redirect, but this is not verified. | Re-run the runtime check with redirects not followed (or expect the final 200 on home) and get a PASSED result. |
-| minor | bakerydemo/orders/models.py | save() | Retry loop is correct; the `self.pk = None` reset is harmless. | None needed. |
-| nit | bakerydemo/cart/views.py | order_confirmation_view | Literal "/" redirect, as allowed by the design. | None. |
+| critical | sdlc/runtime-check.md | probe `confirmation-unknown-order-redirects-home` | Runtime check FAILED: "GET http://127.0.0.1:8100/cart/confirmation/BK-NOSUCH99/ -> HTTP 200, expected [302]". The service log shows the server answered 302 and the client then followed it to `/`, so this is probably a probe artifact. It is still a failed ground-truth step. | Re-run the runtime check with the probe not following redirects. Fix the probe definition if it follows redirects by default. If the re-run passes, the code needs no change. |
+| minor | bakerydemo/orders/models.py | `Order.save` retry loop | After an IntegrityError the code resets `self.pk = None`, and the loop has no explicit return after exhausting attempts. This is correct as written, because the last attempt re-raises. A comment would help future readers. | Optional: add a short comment. |
+| minor | bakerydemo/cart/views.py | `checkout_view` | Payment is charged before the order is saved. If the DB save fails, the charge has already happened and the visitor is told to retry, which could charge twice. The design specifies this order, so it is noted only. | Out of scope for now. Track it as a follow-up (void or refund on save failure). |
 
 ## Checklist
-- [ ] Implementation matches the design exactly (cart.Order not removed)
+- [x] Implementation matches the design
 - [x] Endpoints, parameters and response shapes are correct
 - [x] Error cases handled as in design section 7
-- [x] No silent failures or swallowed exceptions
-- [x] Inputs validated (form, session gate)
+- [x] No silent failures or swallowed exceptions (DatabaseError is logged)
+- [x] Inputs validated (CheckoutForm)
 - [x] No secrets logged or returned
-- [x] Authorization: confirmation page is session-gated
+- [x] Authorization enforced: the confirmation page is gated by the session order number
 - [x] No string-interpolated queries
-- [x] Style consistent with the codebase
-- [x] Small, single-purpose functions
-- [ ] No dead code (old cart.Order is dead and conflicting)
+- [x] No sensitive data in error messages
+- [x] Code matches existing style
+- [x] Functions are small and single-purpose (checkout_view is long but follows the existing structure)
+- [x] No dead code
 - [x] Type annotations present
-- [x] Named constants for magic values
-- [x] Scope: only design files changed
+- [x] Magic values extracted to constants (order number alphabet, length, attempts)
+- [x] Error messages are clear
+- [x] Scope: all files are in the design table; no unplanned changes
+- [ ] Runtime check passed (FAILED, see the critical finding)
 
 ## Regression risk areas
-- cart/models.py and cart/migrations/0002_delete_order.py: makemigrations --check and migrate from scratch.
-- cart/views.py checkout_view: success, payment failure, form error and DB error paths; cart untouched on failure and empty after success (AC-3, AC-4).
-- cart/wagtail_hooks.py: admin `orders` namespace, list and inspect views.
-- Existing cart/tests/test_checkout_payment.py and test_checkout.py use the old model and redirect.
-- Confirmation view: mismatched session or unknown number gives 302 to `/`; non-GET gives 405.
-- Price snapshot (AC-5): changing a bread price does not change old OrderItems.
+- bakerydemo/cart/tests/test_checkout_payment.py and test_checkout.py: they may still assert the old redirect to checkout, the flash message and `cart.models.Order`.
+- Admin OrderViewSet (`orders` namespace) tests: they now use the orders.Order model.
+- Cart count and cart icon after checkout (AC-3).
+- Migrations: `cart/0002_delete_order` and `orders/0001_initial` on a fresh DB and on an existing DB.
+- Confirmation view: session mismatch, unknown order number and non-GET (405).
+- AC-4: no order is created and the cart is kept on payment failure and on form error.
+- AC-5: price snapshot is retained after the bread price changes.
