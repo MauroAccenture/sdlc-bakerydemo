@@ -1,0 +1,9 @@
+{
+  "deliverables": [
+    {"path": "bakerydemo/cart/forms.py", "type": "CREATE", "description": "CheckoutForm with billing, delivery, reuse-billing and payment method validation.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/views.py", "type": "MODIFY", "description": "checkout_view handles GET/POST, empty-cart redirect with message; shared _cart_summary helper.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/cart/checkout.html", "type": "MODIFY", "description": "Replace placeholder with checkout form sections and order summary.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/cart/cart_page.html", "type": "MODIFY", "description": "Render flash messages so the empty-cart redirect message is visible.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/tests/test_checkout.py", "type": "CREATE", "description": "Tests covering AC-1 to AC-5 and validation errors.", "agent": "Tester"}
+  ]
+}
