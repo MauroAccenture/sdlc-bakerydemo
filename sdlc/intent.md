@@ -1,32 +1,32 @@
-# Session-based shopping cart with add-to-cart buttons and header cart icon
+# Checkout form for billing, delivery and payment method
 
 ### Goal
 
-Visitors can add breads to a cart without logging in; the cart lives in the server session and is not stored in the database.
+From the cart, the visitor fills in the mandatory billing and delivery information and chooses a payment method before placing the order.
 
 ### Scope
 
-- Add an "Add to cart" button on the bread individual page and on each card of the bread listing page.
-- Store the cart in the Django session (item = bread page id, quantity, unit price snapshot).
-- Add a cart icon at the top right of the header showing the total item count; it links to the cart page.
-- Cart page lists items with quantity, line total and grand total, with controls to change quantity and remove items, and a button to proceed to checkout.
+- Checkout page reachable from the cart page with a Proceed to checkout button.
+- Mandatory fields: billing first name, last name, email, billing address (line 1, city, postal code, country); delivery first name, last name, address (line 1, city, postal code, country); with an option to reuse billing as delivery.
+- Payment method selector; PayPal is shown as an available option.
+- Order summary (items, totals) shown next to the form.
 
 ### Constraints
 
-- No database model for the cart; no login required.
-- Uses the existing session middleware; must work for anonymous visitors.
-- Code references: bakerydemo/templates/includes/header.html, bakerydemo/templates/breads/bread_page.html, bakerydemo/templates/breads/breads_index_page.html.
+- Form validation is server-side; required fields and email format are enforced.
+- Empty cart cannot reach checkout; it redirects to the cart page.
+- Code references: bakerydemo/base/blocks.py and the existing form patterns in bakerydemo/templates/base/form_page.html may be reused for styling.
 
 ### Acceptance criteria
 
-- AC-1: Given an anonymous visitor on a bread page, When they click Add to cart, Then the cart icon count increases by one and the item appears in the cart.
-- AC-2: Given a bread already in the cart, When the visitor clicks Add to cart on the listing page, Then its quantity increases by one and no duplicate line is created.
-- AC-3: Given items in the cart, When the visitor changes a quantity to 0 or clicks remove, Then the item is removed and totals are recalculated.
-- AC-4: Given a visitor closes and reopens the browser within the session lifetime, When they open the cart, Then the items are still there.
-- AC-5: Given an empty cart, When the visitor opens the cart page, Then an empty-state message is shown with a link back to the breads listing.
+- AC-1: Given a cart with items, When the visitor opens checkout, Then the form shows billing, delivery and payment sections and the order summary.
+- AC-2: Given a mandatory field is empty, When the visitor submits, Then the form is not accepted and each missing field shows an error message.
+- AC-3: Given the reuse-billing option is ticked, When the visitor submits, Then the delivery address is copied from the billing address.
+- AC-4: Given an empty cart, When the visitor opens the checkout URL, Then they are redirected to the cart page with a message.
+- AC-5: Given the payment section, When it renders, Then PayPal is listed as an available payment method.
 
 ### Non-goals
 
-- Persisting carts to the database or syncing across devices.
-- Wishlists or saved-for-later items.
-- Stock or inventory checks.
+- Real address verification or tax computation.
+- Storing card data.
+- Guest accounts or login.
