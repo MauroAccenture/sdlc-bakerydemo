@@ -1,0 +1,11 @@
+{
+  "probes": [
+    {
+      "id": "checkout-empty-cart-redirects",
+      "criterion_id": "AC-4",
+      "method": "GET",
+      "path": "/cart/checkout/",
+      "expect_status": [200, 302]
+    }
+  ]
+}
