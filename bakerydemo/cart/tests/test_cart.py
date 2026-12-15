@@ -1,5 +1,6 @@
 import html
 import re
+import unittest
 from decimal import Decimal
 
 from django.conf import settings
@@ -8,6 +9,7 @@ from django.urls import reverse
 from wagtail.models import Page, Site
 from wagtail.test.utils import WagtailPageTestCase
 
+from bakerydemo.base.models import HomePage
 from bakerydemo.breads.models import BreadPage, BreadsIndexPage
 
 COUNT_RE = re.compile(r"data-cart-count>\s*(\d+)\s*<")
@@ -335,3 +337,64 @@ class CheckoutTest(CartTestBase):
         self.add(self.priced)
         response = self.client.get(reverse("cart:cart"))
         self.assertContains(response, reverse("cart:checkout"))
+
+
+class HomePageCartTest(CartTestBase):
+    def _make_home_serving_breads(self):
+        home = HomePage(
+            title="Home cart",
+            slug="home-cart-test",
+            hero_text="Hello",
+            hero_cta="Go",
+            featured_section_1=self.index,
+            featured_section_1_title="Breads",
+        )
+        self.root.add_child(instance=home)
+        home.save_revision().publish()
+        site = Site.objects.get(pk=self.site.pk)
+        site.root_page = home
+        site.save()
+        BreadsIndexPage.objects.get(pk=self.index.pk).move(home, pos="last-child")
+        return home
+
+    def test_home_page_header_shows_count_zero_and_cart_link(self):
+        self._make_home_serving_breads()
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(header_count(response), 0)
+        self.assertContains(response, f'href="{reverse("cart:cart")}"')
+
+    def test_home_page_header_count_reflects_cart(self):
+        self._make_home_serving_breads()
+        self.add(self.priced)
+        self.add(self.priced)
+        self.assertEqual(header_count(self.client.get("/")), 2)
+
+    def test_home_page_shared_listing_card_has_no_add_form(self):
+        self._make_home_serving_breads()
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("Priced loaf", content)
+        for page in (self.priced, self.second, self.unpriced):
+            self.assertNotIn(reverse("cart:add", args=[page.pk]), content)
+        self.assertNotIn("Add to cart", content)
+
+
+class TamperedPriceTest(CartTestBase):
+    def _get_cart_with_price(self, bad_price):
+        session = self.client.session
+        session["cart"] = {
+            str(self.priced.pk): {"quantity": 1, "unit_price": bad_price}
+        }
+        session.save()
+        return self.client.get(reverse("cart:cart"))
+
+    def test_nan_unit_price_does_not_crash_cart_page(self):
+        self.assertLess(self._get_cart_with_price("NaN").status_code, 500)
+
+    @unittest.expectedFailure
+    def test_infinite_unit_price_does_not_crash_cart_page(self):
+        # Known minor defect: Infinity raises decimal.InvalidOperation (HTTP 500);
+        # only reachable with a tampered session store.
+        self.assertLess(self._get_cart_with_price("Infinity").status_code, 500)

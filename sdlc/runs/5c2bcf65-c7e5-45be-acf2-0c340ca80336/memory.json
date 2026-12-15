@@ -19,6 +19,32 @@
         "dates": 2,
         "finding": "There is no explicit assertion that Origin/Type/Ingredients still render (minor)."
       }
+    ],
+    "tester:1": [
+      {
+        "dates": 3,
+        "finding": "Origin, Type and Ingredients rendering on the bread page is not asserted."
+      },
+      {
+        "dates": 3,
+        "finding": "I could not read the end of test_cart.py because the read was truncated. The persistence, empty-cart, error and checkout tests are verified only through the Tester's results table."
+      },
+      {
+        "dates": 2,
+        "finding": "The `load_initial_data` fixture load is not tested."
+      },
+      {
+        "dates": 2,
+        "finding": "A tampered `unit_price` of `NaN` or `Infinity` is not tested. Code review rated it minor."
+      },
+      {
+        "dates": 2,
+        "finding": "The runtime check FAILED (see Implementation bugs). Nothing was verified against a running application, and migration 0012 was not applied on a real database outside the test runner."
+      },
+      {
+        "dates": 2,
+        "finding": "The official test command (`uv run ...`) could not be reproduced. Results rely on `.venv/bin/python`."
+      }
     ]
   },
   "slot": "recurring_rejection_patterns"
