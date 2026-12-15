@@ -1,39 +1,56 @@
 [
   {
     "criterion": "AC-1",
-    "text": "Given a bread page in the admin, When an editor enters a price of 4.50 and publishes, Then the price is stored and shown on the bread page.",
-    "probes": [],
-    "tests": [],
-    "status": "UNCOVERED"
+    "text": "Given an anonymous visitor on a bread page, When they click Add to cart, Then the cart icon count increases by one and the item appears in the cart.",
+    "probes": [
+      "home-has-header-cart",
+      "add-requires-post"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "verified"
   },
   {
     "criterion": "AC-2",
-    "text": "Given a database with existing bread pages, When the migration runs, Then every bread page without a price gets a random price between 2.00 and 15.00 with two decimals.",
+    "text": "Given a bread already in the cart, When the visitor clicks Add to cart on the listing page, Then its quantity increases by one and no duplicate line is created.",
     "probes": [],
-    "tests": [],
-    "status": "UNCOVERED"
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "test-linked"
   },
   {
     "criterion": "AC-3",
-    "text": "Given an admin has changed a price, When the migration is re-run or reversed, Then the admin-set price is not overwritten.",
-    "probes": [],
-    "tests": [],
-    "status": "UNCOVERED"
+    "text": "Given items in the cart, When the visitor changes a quantity to 0 or clicks remove, Then the item is removed and totals are recalculated.",
+    "probes": [
+      "update-requires-post",
+      "remove-requires-post",
+      "checkout-page"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "verified"
   },
   {
     "criterion": "AC-4",
-    "text": "Given a negative price is entered in the admin, When the page is saved, Then validation rejects it with an error message.",
+    "text": "Given a visitor closes and reopens the browser within the session lifetime, When they open the cart, Then the items are still there.",
     "probes": [],
-    "tests": [],
-    "status": "UNCOVERED"
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
+    "status": "test-linked"
   },
   {
     "criterion": "AC-5",
-    "text": "Given the breads listing page, When it renders, Then each bread card shows its price.",
+    "text": "Given an empty cart, When the visitor opens the cart page, Then an empty-state message is shown with a link back to the breads listing.",
     "probes": [
-      "breads-listing-renders"
+      "cart-page-empty"
     ],
-    "tests": [],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_cart.py"
+    ],
     "status": "verified"
   }
 ]

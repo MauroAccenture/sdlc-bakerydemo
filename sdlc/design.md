@@ -1,112 +1,110 @@
-# Technical design: Add prices to bread products
+# Technical design: Session-based shopping cart with add-to-cart buttons and header cart icon
 
 ## 1. Overview
-Add an optional, non-negative EUR price (decimal) to `BreadPage`. Editors set it in the Wagtail admin. A data migration gives every existing bread page without a price a random price between 2.00 and 15.00. The price is shown on the bread detail page and on the cards of the breads listing.
+Anonymous visitors can add breads to a cart held in the Django session (`request.session["cart"]`). No database model is added. Features: "Add to cart" buttons (bread page, each card on the breads listing), a header cart icon with the total item count linking to the cart page, and a cart page with quantity change, remove, totals and a checkout button.
+All mutations are plain HTML form POSTs (CSRF-protected, no JavaScript needed) followed by a redirect (POST/redirect/GET).
 
 ## 2. Architecture changes
-- New nullable `DecimalField` `price` on `BreadPage`. NULL means "no price set". This lets the data migration tell unset pages apart from pages an admin has priced, which makes it idempotent and non-destructive.
-- Two migrations: a schema migration (AddField) and a separate data migration (RunPython).
-- The shared card template `listing-card.html` is also used by other index pages (for example people). The price is rendered only when the caller passes `show_price=True`, and only the breads index does so.
-- The price is exposed in the Pages API through `APIField("price")`. DRF serialises decimals as strings, for example `"4.50"`.
+- New Django app `bakerydemo.cart` (no models, so no migrations): session helper, views, URLs, template tag.
+- Registered in `INSTALLED_APPS` (`settings/base.py`, seen). `SessionMiddleware`, `CsrfViewMiddleware` and `django.contrib.sessions` are already enabled (seen); no session setting is changed. Django's default cookie age (2 weeks, not expire-at-browser-close) gives AC-4.
+- URLs are mounted in `bakerydemo/urls.py` before the Wagtail catch-all `path("", include(wagtail_urls))` (seen), under `cart/`.
+- The add form is NOT put in the shared `includes/card/listing-card.html`: the whole card is one `<a>`, and a form inside a link is invalid HTML; the card is also shared with other pages. The form is rendered in `breads_index_page.html` right after the card include, inside each `<li>`.
 
 ## 3. Files to create or modify
 | File | Action | Purpose |
 |---|---|---|
-| bakerydemo/breads/models.py | MODIFY | Add `price` field, `FieldPanel("price")` in `content_panels` and `APIField("price")` (seen: `BreadPage` has no price). |
-| bakerydemo/breads/migrations/0013_breadpage_price.py | CREATE | Schema migration, depends on `0012_breadpage_gluten_free`. |
-| bakerydemo/breads/migrations/0014_set_demo_bread_prices.py | CREATE | Data migration: random prices for pages where price is NULL. |
-| bakerydemo/templates/breads/bread_page.html | MODIFY | Add a Price entry in the `bread-detail__meta` block (seen). |
-| bakerydemo/templates/includes/card/listing-card.html | MODIFY | Add an optional price line, guarded by `show_price` (seen; shared with other index pages). |
-| bakerydemo/templates/breads/breads_index_page.html | MODIFY | Pass `show_price=True` in the include (seen). |
-| bakerydemo/breads/tests/test_price.py | CREATE | Tests for AC-1 to AC-5. |
+| bakerydemo/cart/__init__.py | CREATE | package |
+| bakerydemo/cart/apps.py | CREATE | `CartConfig`, name `bakerydemo.cart`, label `cart` |
+| bakerydemo/cart/session_cart.py | CREATE | `Cart` helper wrapping the session |
+| bakerydemo/cart/views.py | CREATE | cart, add, update, remove, checkout views |
+| bakerydemo/cart/urls.py | CREATE | URL patterns, `app_name = "cart"` |
+| bakerydemo/cart/templatetags/__init__.py | CREATE | package |
+| bakerydemo/cart/templatetags/cart_tags.py | CREATE | `cart_count` simple tag (takes context) |
+| bakerydemo/cart/tests/__init__.py | CREATE | package |
+| bakerydemo/cart/tests/test_cart.py | CREATE | tests for AC-1..AC-5 and error cases |
+| bakerydemo/settings/base.py | MODIFY | add `"bakerydemo.cart"` to INSTALLED_APPS (list seen) |
+| bakerydemo/urls.py | MODIFY | add `path("cart/", include("bakerydemo.cart.urls"))` to the first `urlpatterns` list (seen) |
+| bakerydemo/templates/includes/header.html | MODIFY | cart icon link top right, with count (file read) |
+| bakerydemo/templates/includes/add_to_cart_form.html | CREATE | reusable POST form with button |
+| bakerydemo/templates/breads/bread_page.html | MODIFY | include add form in the meta column under the price (file read) |
+| bakerydemo/templates/breads/breads_index_page.html | MODIFY | include add form after each card (file read) |
+| bakerydemo/templates/cart/cart_page.html | CREATE | cart page, empty state |
+| bakerydemo/templates/cart/checkout.html | CREATE | placeholder checkout page |
 
 ### 3b. Candidates to confirm
-- `bakerydemo/base/fixtures/bakerydemo.json` (or the fixture used by `load_initial_data`). Search for the pattern `"model": "breads.breadpage"`. The runtime check runs `migrate` and then `load_initial_data`, so fixture pages are loaded after the data migration and will have NULL price. If the fixture contains breadpage entries, the Coder adds `"price": "<value between 2.00 and 15.00>"` to each one. Otherwise nothing changes. This file is not in deliverables.json.
+- Stylesheet source for header/cart styling: the SCSS dir is not at `bakerydemo/static/sass` (not found). Search for `navigation__theme-toggle` in `bakerydemo/static_src` or `bakerydemo/static`; if found in a source stylesheet, add small styles for `.navigation__cart`, `.cart-table`, `.add-to-cart`. If not found, ship without custom CSS.
 
 ## 4. Implementation plan
-1. In `models.py`, add `from decimal import Decimal` and `from django.core.validators import MinValueValidator`. Add this field to `BreadPage`, after `gluten_free`:
-   ```python
-   price = models.DecimalField(
-       max_digits=6, decimal_places=2, null=True, blank=True,
-       validators=[MinValueValidator(Decimal("0.00"))],
-       verbose_name="Price (EUR)",
-       help_text="Price in euros, for example 4.50. Must not be negative.",
-   )
-   ```
-   Add `FieldPanel("price")` after `FieldPanel("gluten_free")` in `content_panels`. Add `APIField("price")` after `APIField("gluten_free")`.
-2. Create `0013_breadpage_price.py` with an `AddField` operation that matches the model exactly. Generate it with `makemigrations breads -n breadpage_price`. Remove any spurious `body` AlterField, as earlier runs did. Then run `makemigrations --check`.
-3. Create `0014_set_demo_bread_prices.py`, depending on `("breads", "0013_breadpage_price")`:
-   ```python
-   def set_prices(apps, schema_editor):
-       BreadPage = apps.get_model("breads", "BreadPage")
-       for pk in BreadPage.objects.filter(price__isnull=True).values_list("pk", flat=True):
-           cents = random.randint(200, 1500)
-           price = (Decimal(cents) / Decimal(100)).quantize(Decimal("0.01"))
-           BreadPage.objects.filter(pk=pk, price__isnull=True).update(price=price)
-   ```
-   - `RunPython(set_prices, migrations.RunPython.noop)`.
-   - Idempotent: only rows with NULL are touched, and the `update` filter repeats the NULL check.
-   - Reversible: the reverse is a no-op, so an admin-set price is never overwritten or cleared. The AddField in 0013 removes the column when 0013 is reversed.
-   - No floats: use `Decimal` built from integer cents.
-   - Use `.update()` so no new revisions or signals are created.
-4. `bread_page.html`: after the gluten-free block add:
-   ```
-   {% if page.price is not None %}
-       <p class="bread-detail__meta-title">Price</p>
-       <p class="bread-detail__meta-content">&euro;{{ page.price|floatformat:2 }}</p>
-   {% endif %}
-   ```
-5. `listing-card.html`: after the `{% if page.origin or page.bread_type %}...{% endif %}` block, inside `listing-card__contents`, add:
-   ```
-   {% if show_price and page.price is not None %}
-       <p class="listing-card__price">&euro;{{ page.price|floatformat:2 }}</p>
-   {% endif %}
-   ```
-6. `breads_index_page.html`: change the include to `with page=bread h2=True show_price=True`.
-7. Do not edit existing migrations. Run `ruff format` and `ruff check`.
+1. `session_cart.py`: `SESSION_KEY = "cart"`, `MAX_QTY = 99`. Stored shape (JSON-serializable): `{"<page_id>": {"quantity": int, "unit_price": "4.50"}}` (price as string, Decimal-safe). `class Cart(request)`: `add(page)` (qty+1, capped at 99; price snapshot is taken only when the line is first created, unchanged on later adds), `set_quantity(page_id, qty)` (qty <= 0 removes), `remove(page_id)`, `count()` = sum of quantities (session only, no DB), `clear_ids(ids)`. Every mutation sets `session.modified = True`. Malformed session data is treated as an empty cart.
+2. `views.py`:
+   - `cart_view` GET: read the lines, load `BreadPage.objects.live().filter(pk__in=ids)` (one query); lines whose page is gone/unpublished are removed from the session. Build line list `{page, quantity, unit_price, line_total}` and `grand_total` (Decimal, quantized to 0.01). Render `cart/cart_page.html`. Lines keep insertion order.
+   - `add_view` (`@require_POST`) `<int:page_id>`: get live BreadPage or 404; if `price is None` return 400; `cart.add(page)`; redirect to the safe `next`.
+   - `update_view` (`@require_POST`): `quantity` form field parsed as int; invalid -> 400; if the line is absent -> 404; `<=0` removes; `>99` becomes 99; redirect to `cart:cart`.
+   - `remove_view` (`@require_POST`): remove the line (missing line is ignored); redirect to `cart:cart`.
+   - `checkout_view` GET: render placeholder `cart/checkout.html` ("Checkout is not available yet"). Real checkout is out of scope.
+   - Redirect target: POST `next` if `url_has_allowed_host_and_scheme(next, allowed_hosts={request.get_host()}, require_https=request.is_secure())`, else `reverse("cart:cart")`.
+3. `urls.py` (`app_name="cart"`): `""` name `cart`; `add/<int:page_id>/` name `add`; `update/<int:page_id>/` name `update`; `remove/<int:page_id>/` name `remove`; `checkout/` name `checkout`.
+4. `cart_tags.py`: `@register.simple_tag(takes_context=True) def cart_count(context)` returns `Cart(context["request"]).count()`; returns 0 if there is no request.
+5. `add_to_cart_form.html` (params `page`, `request` from context): `<form method="post" action="{% url 'cart:add' page.pk %}" class="add-to-cart">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="button add-to-cart__button" aria-label="Add {{ page.title }} to cart">Add to cart</button></form>`. Only included when `page.price is not None` (callers guard).
+6. `header.html`: `{% load cart_tags %}` and `{% cart_count as cart_item_count %}`. After the theme-toggle button, add `<a href="{% url 'cart:cart' %}" class="navigation__cart" aria-label="Shopping cart, {{ cart_item_count }} item{{ cart_item_count|pluralize }}"><svg aria-hidden="true" ...cart icon...></svg><span class="navigation__cart-count" data-cart-count>{{ cart_item_count }}</span></a>`. Always shown, including count 0.
+7. `bread_page.html`: inside the `{% if page.price is not None %}` block, after the price paragraph, `{% include "includes/add_to_cart_form.html" with page=page %}`. `breads_index_page.html`: after the card include in each `<li>`: `{% if bread.price is not None %}{% include "includes/add_to_cart_form.html" with page=bread %}{% endif %}`.
+8. `cart_page.html` (extends base.html, `<h1>Your cart</h1>`): empty -> `<p class="cart-empty">Your cart is empty.</p>` plus link "Browse our breads" to the breads index page URL (context var `breads_index_url`: first live `BreadsIndexPage` url, else `/`; computed in the view). Non-empty -> table with columns Bread (link), Unit price, Quantity (form POST to `cart:update` with number input `name="quantity" min="0" max="99"` with a visible/`u-sr-only` label and an "Update" button), Line total, and a Remove form (POST to `cart:remove`, button "Remove" with aria-label naming the bread); footer row "Total" with grand total; a link styled as a button "Proceed to checkout" to `cart:checkout`. Prices render as `&euro;{{ value|floatformat:2 }}` (same as the existing price display).
+9. Add the app to settings and the URL include (before `wagtail_urls`).
 
 ## 5. Data model changes
-```
-ALTER TABLE breads_breadpage ADD COLUMN price numeric(6,2) NULL;
-```
-Wagtail generates the migration. Range: 0.00 to 9999.99. The non-negative rule is enforced by `MinValueValidator` in forms and `full_clean`. It is not a DB check constraint.
+None. No database table, no migration. `makemigrations --check` must stay clean.
 
 ## 6. API design
-No new endpoints and no client-side calls. The breads listing is served by the existing Django page route (default entrypoint, server-side rendered).
-- Pages API detail (`/api/v2/pages/<id>/`) gains `"price": "4.50"`, or `null` when unset.
-- Admin edit form (existing view) gains the Price (EUR) field.
-- Listing page example: the card contains `<p class="listing-card__price">€4.50</p>`.
+Server-rendered HTML endpoints, all on the single default server (Django; routing configured in `bakerydemo/urls.py`). The browser calls these exact URLs; no external service. Auth: none (anonymous). CSRF token required on POST.
+
+| Method | Path | Body | Success |
+|---|---|---|---|
+| GET | `/cart/` | – | 200 HTML cart page |
+| POST | `/cart/add/<page_id>/` | `next` (optional) | 302 to `next` or `/cart/` |
+| POST | `/cart/update/<page_id>/` | `quantity` (int) | 302 `/cart/` |
+| POST | `/cart/remove/<page_id>/` | – | 302 `/cart/` |
+| GET | `/cart/checkout/` | – | 200 placeholder |
+
+Example: `POST /cart/add/7/` body `csrfmiddlewaretoken=...&next=/breads/` -> `302 Location: /breads/`, session `cart` = `{"7": {"quantity": 1, "unit_price": "4.50"}}`. A second POST gives quantity 2 (no second line). Then `POST /cart/update/7/` `quantity=0` -> `302 /cart/` and `cart` = `{}`.
+Cart page with this item (qty 2): row "Priced loaf, €4.50, 2, €9.00", Total €9.00; header icon shows `2`.
 
 ## 7. Error handling
-- Negative price in the admin: the form re-renders with the message "Ensure this value is greater than or equal to 0.00." and the page is not saved. Wagtail shows its usual "could not be saved" banner (HTTP 200 on the form re-render).
-- Non-numeric input: the Django message "Enter a number."
-- More than 4 integer digits or more than 2 decimals: the standard DecimalField messages.
-- Empty price: allowed (NULL). Templates hide the price.
-- Migration: no error path. If no pages exist, nothing happens.
+| Case | Response |
+|---|---|
+| Non-POST on add/update/remove | 405 (`require_POST`) |
+| Missing/invalid CSRF token | 403 (Django default) |
+| Bread id not found, not live, or not a BreadPage | 404 |
+| Bread has no price | 400, body "This bread cannot be added to the cart." |
+| `quantity` missing or not an integer | 400, body "Quantity must be a whole number." |
+| Update for a line not in the cart | 404 |
+| Unsafe `next` | ignored, redirect to `/cart/` |
+| Corrupt session cart data | treated as empty cart |
+| Quantity above 99 | clamped to 99 |
 
 ## 8. Testing strategy
-File `bakerydemo/breads/tests/test_price.py`, modelled on `test_gluten_free.py`:
-- AC-1: the form class contains `price`. Saving a page with `Decimal("4.50")` stores it. The detail page contains "€4.50" and "Price".
-- AC-1: the field is a `DecimalField` with `decimal_places=2`, not a `FloatField`.
-- AC-2: load the data migration module with `importlib.import_module("bakerydemo.breads.migrations.0014_set_demo_bread_prices")` and call `set_prices(django.apps.apps, None)` on pages with a NULL price. Assert each price is between 2.00 and 15.00 and has 2 decimal places.
-- AC-3: set a page price to 9.99 and run `set_prices` twice. The price is still 9.99. The reverse function is `migrations.RunPython.noop`, so it leaves 9.99 unchanged.
-- AC-4: `page.full_clean()` with `price=Decimal("-1")` raises `ValidationError` on `price`. A POST to the admin edit view with price `-1` re-renders the form with an error and stores nothing.
-- AC-5: GET the breads index. Each card shows its price. A bread with a NULL price shows no price element.
-- Regression: another index page that uses `listing-card.html` does not show a price. `makemigrations --check` reports no changes.
-- Probe (AC-5): GET `/breads/` returns 200. This depends on the demo fixture having a breads index at `/breads/`, which I have not verified. If it is missing, the Coder adjusts the path.
+`bakerydemo/cart/tests/test_cart.py` (Django `TestCase`, setup modeled on `breads/tests/test_price.py`: Site, BreadsIndexPage, a priced and an unpriced published BreadPage).
+- AC-1: POST add on priced bread -> 302; session `cart[pk].quantity == 1`, unit_price "4.50"; GET `/cart/` contains the title; the header shows count 1 and the bread page contains the add form.
+- AC-2: add twice (second with `next` = index URL) -> quantity 2, one line only; header count 2.
+- AC-3: update quantity=0 removes; remove removes; totals recalculated with two breads (e.g. 2 x 4.50 + 1 x 3.00 = 12.00, then after removing, 3.00); update quantity=3 changes line total.
+- AC-4: the same test client (cookie jar kept) requests the cart page again and the items are still listed; assert `SESSION_EXPIRE_AT_BROWSER_CLOSE` is False and the session cookie has a max-age/expires (persistent cookie).
+- AC-5: empty cart page contains "Your cart is empty." and a link to the breads index URL.
+- Errors: add unpriced -> 400; add unknown id -> 404; GET on add -> 405; update non-integer -> 400; update absent line -> 404; external `next` (`https://evil.example/`) -> redirect `/cart/`; quantity 500 -> 99.
+- Header icon appears on the home page with count 0; listing page shows one add form per priced bread and none for the unpriced one; the shared listing card on the home page has no add form.
+- Price snapshot: change the bread price after adding; the cart keeps the old unit price.
 
 ## 9. Environment variables
-None.
+None added. Existing Django `SESSION_COOKIE_AGE` default (1209600 s) defines the session lifetime.
 
 ## 10. Risks and mitigations
-- Wagtail drafts and revisions: an existing page whose latest revision was created before this change has no `price` in its revision JSON. The admin edit form therefore shows an empty price, and publishing it without entering one would reset the live price to NULL. Mitigation: documented here. Editors enter the price, or the page is re-saved. A revision backfill is out of scope.
-- Demo data loaded after migrations (see 3b) has no prices unless the fixture is updated.
-- The migration generator may emit a spurious `body` AlterField. Remove it and run `makemigrations --check`.
-- The shared card template: guarded by `show_price` so other pages are unchanged.
-- Random prices are not reproducible. Tests assert only the range and the format.
+- Form inside the card link is invalid HTML: avoided by rendering the form outside the card.
+- Session size: only id, quantity, price string per line; max 99 per line.
+- Unpublished/deleted breads left in a cart: pruned on the cart page.
+- Decimal in JSON session: stored as string, converted with `Decimal` on read.
+- Caching: pages carrying the header count must not be cached publicly; no page cache was seen in the settings and the production front-end cache is purge-on-publish only. Confirm if a CDN caches HTML.
+- Checkout has no destination in the intent: a placeholder page is provided as an assumption.
 
 ## 11. Guidelines consulted
-None found. Queries run: "price display currency formatting", "database migration guidelines testing", "UI wording accessibility templates", "security validation admin input". All returned no results. Conventions were taken from previous runs and the code instead (additive migration, test layout of `test_gluten_free.py`).
+None found. Queries run: "UI buttons accessibility guidelines", "security session cart CSRF testing wording", "look and feel header icon wording", "testing requirements" (the last hit the search limit). Conventions taken from the code: test layout of `test_price.py`, euro price formatting, accessible labels in `header.html`.
 
 ## 11. Out of scope
-Currency conversion, tax, discounts, promotions, variants or sizes with different prices, the cart itself, revision backfill, and DB-level check constraints.
+Database persistence, cross-device sync, wishlists, stock checks, real checkout/payment, AJAX/JS cart updates, discounts, tax, currency conversion.

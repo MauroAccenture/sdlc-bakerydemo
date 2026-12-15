@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container">
+        <h1>Your cart</h1>
+        {% if lines %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Bread</th>
+                        <th scope="col">Unit price</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Line total</th>
+                        <th scope="col"><span class="u-sr-only">Remove</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td><a href="{{ line.page.url }}">{{ line.page.title }}</a></td>
+                            <td>&euro;{{ line.unit_price|floatformat:2 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'cart:update' line.page.pk %}">
+                                    {% csrf_token %}
+                                    <label for="quantity-{{ line.page.pk }}" class="u-sr-only">Quantity for {{ line.page.title }}</label>
+                                    <input type="number" id="quantity-{{ line.page.pk }}" name="quantity" min="0" max="99" value="{{ line.quantity }}">
+                                    <button type="submit" class="button">Update</button>
+                                </form>
+                            </td>
+                            <td>&euro;{{ line.line_total|floatformat:2 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'cart:remove' line.page.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button" aria-label="Remove {{ line.page.title }} from cart">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3">Total</th>
+                        <td colspan="2">&euro;{{ grand_total|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+            <p><a href="{% url 'cart:checkout' %}" class="button">Proceed to checkout</a></p>
+        {% else %}
+            <p class="cart-empty">Your cart is empty.</p>
+            <p><a href="{{ breads_index_url }}">Browse our breads</a></p>
+        {% endif %}
+    </div>
+{% endblock content %}

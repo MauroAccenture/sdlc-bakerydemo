@@ -37,6 +37,7 @@
                             {% if page.price is not None %}
                                 <p class="bread-detail__meta-title">Price</p>
                                 <p class="bread-detail__meta-content">&euro;{{ page.price|floatformat:2 }}</p>
+                                {% include "includes/add_to_cart_form.html" with page=page %}
                             {% endif %}
                             {% with ingredients=page.ordered_ingredients %}
                                 {% if ingredients %}

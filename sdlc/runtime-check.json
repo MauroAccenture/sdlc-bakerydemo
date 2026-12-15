@@ -1,5 +1,10 @@
 {
   "probes": {
-    "breads-listing-renders": true
+    "cart-page-empty": true,
+    "home-has-header-cart": true,
+    "add-requires-post": true,
+    "update-requires-post": true,
+    "remove-requires-post": true,
+    "checkout-page": true
   }
 }

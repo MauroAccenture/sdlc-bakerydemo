@@ -1,11 +1,21 @@
 {
   "deliverables": [
-    {"path": "bakerydemo/breads/models.py", "type": "MODIFY", "description": "Add nullable non-negative DecimalField price to BreadPage with admin panel and API field.", "agent": "Coder"},
-    {"path": "bakerydemo/breads/migrations/0013_breadpage_price.py", "type": "CREATE", "description": "Schema migration adding the price column.", "agent": "Coder"},
-    {"path": "bakerydemo/breads/migrations/0014_set_demo_bread_prices.py", "type": "CREATE", "description": "Idempotent, reversible data migration setting random prices only where price is NULL.", "agent": "Coder"},
-    {"path": "bakerydemo/templates/breads/bread_page.html", "type": "MODIFY", "description": "Show the price in the bread detail meta block.", "agent": "Coder"},
-    {"path": "bakerydemo/templates/includes/card/listing-card.html", "type": "MODIFY", "description": "Show an optional price line on cards when show_price is passed.", "agent": "Coder"},
-    {"path": "bakerydemo/templates/breads/breads_index_page.html", "type": "MODIFY", "description": "Pass show_price=True to the listing card include.", "agent": "Coder"},
-    {"path": "bakerydemo/breads/tests/test_price.py", "type": "CREATE", "description": "Tests for price field, validation, migration and rendering (AC-1 to AC-5).", "agent": "Tester"}
+    {"path": "bakerydemo/cart/__init__.py", "type": "CREATE", "description": "Package marker for the new cart app.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/apps.py", "type": "CREATE", "description": "CartConfig app configuration.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/session_cart.py", "type": "CREATE", "description": "Cart helper storing items in request.session.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/views.py", "type": "CREATE", "description": "Cart, add, update, remove and checkout views.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/urls.py", "type": "CREATE", "description": "URL patterns for the cart app.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/templatetags/__init__.py", "type": "CREATE", "description": "Package marker for template tags.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/templatetags/cart_tags.py", "type": "CREATE", "description": "cart_count template tag for the header icon.", "agent": "Coder"},
+    {"path": "bakerydemo/settings/base.py", "type": "MODIFY", "description": "Register bakerydemo.cart in INSTALLED_APPS.", "agent": "Coder"},
+    {"path": "bakerydemo/urls.py", "type": "MODIFY", "description": "Include cart URLs before the Wagtail catch-all.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/includes/header.html", "type": "MODIFY", "description": "Add cart icon with item count at top right.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/includes/add_to_cart_form.html", "type": "CREATE", "description": "Reusable add-to-cart POST form.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/breads/bread_page.html", "type": "MODIFY", "description": "Add the Add to cart form on the bread page.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/breads/breads_index_page.html", "type": "MODIFY", "description": "Add the Add to cart form under each listing card.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/cart/cart_page.html", "type": "CREATE", "description": "Cart page with lines, totals and empty state.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/cart/checkout.html", "type": "CREATE", "description": "Placeholder checkout page.", "agent": "Coder"},
+    {"path": "bakerydemo/cart/tests/__init__.py", "type": "CREATE", "description": "Package marker for cart tests.", "agent": "Tester"},
+    {"path": "bakerydemo/cart/tests/test_cart.py", "type": "CREATE", "description": "Tests for AC-1 to AC-5 and error cases.", "agent": "Tester"}
   ]
 }

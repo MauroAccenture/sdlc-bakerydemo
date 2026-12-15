@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'cart:add' page.pk %}" class="add-to-cart">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="button add-to-cart__button" aria-label="Add {{ page.title }} to cart">Add to cart</button>
+</form>

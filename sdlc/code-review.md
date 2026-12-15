@@ -4,40 +4,46 @@
 APPROVED
 
 ## Summary
-The implementation matches the design. `BreadPage.price` is a nullable, non-negative DecimalField with an admin panel and an API field. Migration 0013 is a plain AddField that matches the model. Migration 0014 is idempotent: it only touches NULL rows, uses Decimal built from integer cents, and its reverse is a no-op, so admin-set prices are never overwritten. The price shows on the detail page. It shows on listing cards only when `show_price=True`, and only the breads index passes that, so other index pages are unaffected. The runtime check PASSED (migrate, load_initial_data, GET /breads/ returned 200). There are no new client-side calls. The fixture change is a confirmed 3b candidate, so it is in scope. I did not read the fixture file. The one existing test that now fails is outdated, not a code defect (see findings). No company guidelines were found, and none of the searches the design lists returned any.
+The session-based cart matches the design. The `Cart` helper, the five views, the URLs (mounted before the Wagtail catch-all), the `cart_count` tag, the header icon, the add forms (outside the card link) and the cart and checkout templates are all present. Error handling follows design section 7: 405 on non-POST, 404 for a missing or non-live bread, 400 for no price or a bad quantity, clamping to 99, an unsafe `next` ignored, and corrupt session data treated as an empty cart. The 15 required deliverables were read except `settings/base.py`, which I did not open. The empty `__init__.py` markers are expected. The runtime check PASSED, but it only probed GET pages and 405s. The add, update and remove flows were not exercised at runtime. No unplanned files were changed. The build summary reports no applicable guidelines, and I did not run `search_restricted` myself.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| minor | bakerydemo/breads/tests/test_gluten_free.py | test_ac6_migration_0012_is_latest_breads_leaf | The existing test asserts that 0012 is the latest breads leaf. This is now false because 0013 and 0014 were added. It is an obsolete assertion, not a production defect. The Coder left it untouched, and test changes belong to the Tester stage. | The Tester should update it, for example to assert that 0012 is an ancestor of the leaf migration. |
-| nit | bakerydemo/breads/migrations/0014_set_demo_bread_prices.py | set_prices | Using `random` without a seed makes the demo prices non-deterministic. This is intended by the acceptance criteria. | None. |
+| minor | bakerydemo/cart/session_cart.py | `_clean` | A tampered `unit_price` such as `"NaN"` or `"Infinity"` passes `Decimal(...)` validation. `quantize` in `cart_view` would then raise `InvalidOperation` and return a 500. This is only reachable with a corrupt session store. | Also reject non-finite values, e.g. `if not Decimal(...).is_finite(): continue`. |
+| minor | bakerydemo/templates/includes/header.html and cart_tags.py | header on every page | The tag reads the session on every page render, so every page gets `Vary: Cookie` and a session lookup. This is inherent to the design. The tag returns 0 if `request` is missing from the context, which would hide a missing `request` context processor. | Accepted by the design. Optionally confirm that the `request` context processor is enabled. |
 
 ## Checklist
-- [x] Implementation matches the design exactly
-- [x] All endpoints, parameters, and response shapes are correct
-- [x] All error cases are handled as specified in design section 7
-- [x] No silent failures or swallowed exceptions
-- [x] All inputs are validated before use (MinValueValidator, DecimalField digits)
-- [x] Passwords/secrets are never logged or returned in responses
-- [x] Authentication/authorization is enforced where the design requires it (no new routes)
-- [x] No string-interpolated database queries
+- [x] Implementation matches the design
+- [x] Endpoints, parameters and response shapes are correct
+- [x] Error cases are handled per design section 7
+- [x] No silent failures or swallowed exceptions (malformed session data is intentionally treated as an empty cart)
+- [x] Inputs are validated: the `quantity` int parse, the `page_id` int converter, and `next` via `url_has_allowed_host_and_scheme`
+- [x] No secrets are logged or returned
+- [x] Auth is not required (anonymous by design); CSRF is enforced on POST forms via `{% csrf_token %}`
+- [x] No string-interpolated queries (ORM only)
 - [x] No sensitive data in error messages
-- [x] Code matches the existing style (ruff clean per the build summary)
+- [x] Style matches the existing code (`ruff check` and `ruff format --check` pass per the build summary)
 - [x] Functions are small and single-purpose
-- [x] No dead code or unnecessary complexity
-- [x] Type annotations are present and correct (none needed in this codebase style)
-- [x] New team member could understand this in 6 months
-- [x] Magic numbers/strings: 200 and 1500 cents are documented in the docstring. This is acceptable for a one-off migration.
-- [x] Coder only modified files in the design scope (the fixture is a confirmed 3b candidate)
-- [x] Out-of-scope changes documented: none
-- [x] Regression risk areas identified
+- [x] No dead code. `clear_ids` is used by `cart_view`.
+- [x] Type hints are present, with a few untyped parameters (`page`, `ids`) that are minor
+- [x] Constants `SESSION_KEY`, `MAX_QTY` and `CENT` are named
+- [x] Scope: only designed files changed; the stylesheet candidate was handled and documented
 - [x] No undocumented out-of-scope changes
 
 ## Regression risk areas
-- `bakerydemo/breads/tests/test_gluten_free.py::test_ac6_migration_0012_is_latest_breads_leaf` currently fails and must be updated.
-- The shared `includes/card/listing-card.html`: verify that other index pages (people, locations) show no price, and that breads cards show it when the price is set and hide it when the price is NULL.
-- A price of `0.00` must render (the template checks `is not None`), and a NULL price must render nothing on the detail page.
-- Migrations 0013 and 0014: forward run, idempotent re-run, and that an admin-set price is preserved. Reversing 0014 must not clear prices. `makemigrations --check` must report no changes.
-- The admin form: a negative price is rejected, and an empty price is accepted.
-- Pages API: `price` appears as a string such as `"4.50"`, or `null` when unset.
-- The fixture `bakerydemo.json` still loads through `load_initial_data` (the runtime check passed), and every fixture bread price is within 2.00 to 15.00.
+- `bakerydemo/templates/includes/header.html`: it now loads `cart_tags` and runs on every page, including 404 and 500 pages and pages rendered without a `request`. Verify that the whole suite still renders.
+- `bakerydemo/templates/breads/breads_index_page.html` and `bread_page.html`: the add form sits inside the `<li>` and the price block. Verify pages for breads with and without a price.
+- `bakerydemo/urls.py`: `cart/` is placed before the Wagtail catch-all. Verify that no Wagtail page slug `cart` is shadowed and that `/search/` still works.
+- Tester coverage to add, none of which the runtime check exercised:
+  - POST add, update and remove flows
+  - the header count
+  - AC-2 (no duplicate line)
+  - AC-3 (update to 0 and remove)
+  - AC-4 (session persistence)
+  - AC-5 (empty state)
+  - the 400 and 404 cases
+  - the clamp at 99
+  - `next` handling (unsafe and safe)
+  - an unpublished bread removed from the cart
+  - corrupt session data
+  - `unit_price` snapshot behaviour

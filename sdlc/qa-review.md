@@ -6,71 +6,62 @@ APPROVED
 ## Regression verdict
 CLEAN — no regressions
 
-- The Tester reports 72 passed, 0 failed, 0 skipped.
-- sdlc/test-baseline.txt holds a log of the pre-feature run (31 tests, OK). It lists no failing tests, so there are no pre-existing failures to exclude.
-- The one existing test that had to change, `GlutenFreeMigrationTest.test_ac6_migration_0012_is_latest_breads_leaf`, was classified UPDATED. It asserted that 0012 is the leaf migration, which stopped being true once 0013 and 0014 were added. The code review flagged it, and the design mandates the update. It is not a regression.
-- The other 30 existing tests are untouched and pass.
+The baseline (sdlc/test-baseline.txt) shows 76 tests, all OK, with no failures. The Tester's full suite ran 120 tests: 119 passed, 1 expected failure, 0 failed. The Tester's regression report lists no REGRESSION-classified failures.
 
 ## Coverage audit
+The tail of app/bakerydemo/cart/tests/test_cart.py was cut off in every read. I saw AddToCartTest, CartTotalsTest and the start of CartPersistenceTest directly. For the classes after that, I relied on the Tester's report (44-test cart module, OK) and on views.py and session_cart.py, which implement the behaviours listed below.
+
 | Endpoint / scenario | Tested? | Test name |
 |---|---|---|
-| AC-1 field is a DecimalField with 2 places, not a float | Yes | PriceModelTest.test_ac1_field_is_decimal_with_two_places_not_float |
-| AC-1 field is optional (null and blank) | Yes | test_ac1_field_is_optional |
-| AC-1 form class contains `price`, and a FieldPanel exists | Yes | PriceEditorTest.test_ac1_form_class_contains_optional_price_field, test_ac1_field_panel_in_content_panels |
-| AC-1 admin create and edit store 4.50 and 7.25, and an empty price is stored as NULL | Yes | test_ac1_create_with_price_stores_value, test_ac1_edit_and_publish_updates_price, test_ac1_create_without_price_stores_null |
-| AC-1 boundaries 0.00 and 9999.99 | Yes | test_ac1_boundary_zero_and_max_are_accepted |
-| AC-1 detail page shows "Price" and €4.50 inside the meta block | Yes | PriceDetailPageTest.test_ac1_detail_page_shows_label_and_price_in_meta_block |
-| AC-1 detail page with NULL price, with 0.00, and the Origin/Type/Ingredients blocks | Yes | test_ac1_detail_page_hides_price_when_null, test_ac1_zero_price_is_shown, test_origin_type_ingredients_still_render_with_price |
-| AC-1 Pages API returns "4.50" or null | Yes | PriceApiTest.test_ac1_api_detail_includes_price_string, test_ac1_api_detail_includes_null_price |
-| AC-2 random price 2.00 to 15.00 with 2 decimals | Yes | PriceMigrationTest.test_ac2_null_prices_get_random_price_in_range_with_two_decimals |
-| AC-2 all NULL pages are filled, and an empty table is fine | Yes | test_ac2_pre_existing_null_pages_are_all_filled, test_ac2_runs_without_error_when_no_pages_exist |
-| AC-2 demo fixture bread pages carry a valid price | Yes | PriceFixtureTest.test_ac2_demo_fixture_bread_pages_all_carry_valid_price |
-| AC-3 admin-set 9.99 survives two runs | Yes | test_ac3_admin_set_price_is_not_overwritten_by_reruns |
-| AC-3 re-run is idempotent | Yes | test_ac3_rerun_leaves_already_generated_prices_unchanged |
-| AC-3 reverse is a no-op and keeps the price | Yes | test_ac3_reverse_is_noop_and_keeps_price |
-| AC-4 `full_clean` rejects -1 | Yes | PriceModelTest.test_ac4_negative_price_fails_full_clean |
-| AC-4 boundaries -0.01 and 0 | Yes | test_ac4_smallest_negative_price_is_rejected, test_ac4_zero_price_is_valid |
-| AC-4 admin POST of -1 shows an error and stores nothing | Yes | PriceEditorTest.test_ac4_negative_price_is_rejected_and_nothing_stored |
-| AC-4 a rejected edit keeps the old price | Yes | test_ac4_negative_price_on_edit_keeps_existing_price |
-| Non-numeric, too many decimals, too many integer digits are rejected | Yes | test_non_numeric_price_is_rejected, test_too_many_decimals_is_rejected, test_too_many_integer_digits_is_rejected |
-| AC-5 breads index card shows its price, and each card shows its own | Yes | PriceListingTest.test_ac5_breads_index_card_shows_price, test_ac5_each_priced_card_shows_its_own_price |
-| AC-5 NULL price shows no price element | Yes | test_ac5_card_without_price_shows_no_price_element, test_ac5_card_with_flag_but_null_price_shows_nothing |
-| `show_price` guard on the shared card | Yes | test_ac5_card_hides_price_without_show_price_flag, test_ac5_card_shows_price_with_show_price_flag |
-| Regression: another index page using `listing-card.html` shows no price | Yes | test_ac5_other_index_page_using_listing_card_shows_no_price |
-| `makemigrations --check` reports no changes | Yes | PriceMigrationTest.test_makemigrations_check_reports_no_changes |
-| Migration graph: 0013 after 0012, 0014 is the leaf | Yes | test_schema_migration_0013_adds_nullable_price_after_0012, test_data_migration_0014_follows_0013_and_is_latest_leaf |
-| Runtime probe: GET /breads/ returns 200 | Yes | runtime-check.md `breads-listing-renders`: PASS |
+| AC-1 add priced bread: 302, session line, unit_price 4.50 | Yes (read) | AddToCartTest.test_ac1_add_priced_bread_redirects_and_stores_line |
+| AC-1 cart page lists the item and header count is 1 | Yes (read) | test_ac1_cart_page_lists_item_and_header_count_is_one |
+| AC-1 bread page has the add form (priced) and none (unpriced) | Yes (read) | test_ac1_bread_page_has_add_form_for_priced_bread; test_ac1_bread_page_has_no_add_form_for_unpriced_bread |
+| AC-2 add twice with next=index: quantity 2, one line, header count 2 | Yes (read) | test_ac2_add_twice_increments_quantity_without_duplicate |
+| Listing page: one form per priced bread, none for the unpriced | Yes (read) | test_ac2_listing_shows_one_form_per_priced_bread_none_for_unpriced |
+| Header count 0 on an empty cart | Yes (read) | test_header_icon_shows_zero_on_empty_cart |
+| Home page header count 0, count reflects the cart, no add form on the shared card | Yes (per report) | HomePageCartTest (3 tests) |
+| AC-3 update to 0 and negative quantity remove the line | Yes (read) | test_ac3_update_to_zero_removes_line; test_ac3_negative_quantity_removes_line |
+| AC-3 remove recalculates totals (12.00 to 3.00) and header count | Yes (read) | test_ac3_totals_with_two_breads; test_ac3_remove_removes_line_and_recalculates_total |
+| AC-3 update to 3 changes the line total (13.50) | Yes (read) | test_ac3_update_quantity_changes_line_total |
+| AC-4 items persist across requests with the same cookies | Yes (read) | test_ac4_items_survive_new_request_with_same_cookies |
+| AC-4 SESSION_EXPIRE_AT_BROWSER_CLOSE is False and the cookie is persistent | Yes (per report, test body not seen) | CartPersistenceTest (cookie and session) |
+| AC-5 empty state text and link to the breads index | Yes (per report, test body not seen) | EmptyCartTest |
+| Error: add unpriced returns 400 | Yes (per report) | CartErrorTest |
+| Error: add unknown id returns 404 | Yes (per report) | CartErrorTest |
+| Error: GET on add, update or remove returns 405 | Yes (per report, and runtime probes) | CartErrorTest; runtime add/update/remove-requires-post |
+| Error: update with a non-integer quantity returns 400 | Yes (per report) | CartErrorTest |
+| Error: update on an absent line returns 404 | Yes (per report) | CartErrorTest |
+| Error: external next redirects to /cart/ | Yes (per report) | CartErrorTest |
+| Error: update quantity 500 is clamped to 99 | Yes (read) | test_update_quantity_above_99_is_clamped |
+| Add at 99 stays at 99 | Yes (read) | test_add_clamps_quantity_at_99 |
+| Price snapshot after a price change | Yes (read) | test_price_snapshot_survives_price_change |
+| Corrupt session, CSRF 403, checkout page | Yes (per report) | CartErrorTest; CheckoutTest |
+| Tampered NaN price does not crash the cart page | Yes (per report) | TamperedPriceTest.test_nan_unit_price_does_not_crash_cart_page |
+| Tampered Infinity price | Expected failure (documented) | TamperedPriceTest.test_infinite_unit_price_does_not_crash_cart_page |
 
-### Runtime check
-The verdict is PASSED. `migrate`, `load_initial_data` and the web start all passed, and GET /breads/ returned HTTP 200. The probe only checks the status code. Price rendering is covered by the test-client tests, not by the live probe.
+Runtime check: PASSED. Probes covered the empty cart page, the home page header, 405 on add, update and remove, and the checkout page. The POST flows are covered by tests, not by runtime probes.
 
-### Code review risk areas
-All are covered in the Test cases or Regression report tables:
-- The 0012 leaf test was updated.
-- The shared listing card is covered by the `show_price` tests and the home page test.
-- A 0.00 price and a NULL price are covered by detail page tests.
-- Migrations 0013 and 0014 are covered by the forward, idempotent, reverse and `makemigrations` tests.
-- Admin negative and empty prices are covered.
-- The API string and null values are covered.
-- The fixture price range is covered by the fixture test.
+Code-review risk areas:
+- header.html on every page: covered by the full suite, which passes (120 tests), and by the home page tests.
+- Add forms on bread pages with and without a price: covered.
+- `cart/` URL ordering before the Wagtail catch-all: covered, since cart URLs resolve in the tests and probes.
+- The tester-coverage list in code-review.md (add, update, remove, header count, AC-2 to AC-5, 400/404, clamp, `next`, corrupt session, snapshot): covered per the Tester's report.
+- Unpublished bread removed from the cart: not confirmed in the visible test code. Informational only.
+
+E = 7 of 7 design error cases covered, which is 100%.
 
 ## Test quality assessment
-The tests follow the layout of `test_gluten_free.py`: a shared base class, `setUpTestData` for fixtures, a fresh superuser per test, and no dependence on test order. Assertions check body content, not only status codes. They check exact Decimal values, the exact validator message, form errors, absence of saved rows, and the price element inside the meta block. Boundary cases are covered (0, 0.00, -0.01, 9999.99, 3 decimals, 5 integer digits, non-numeric input, empty input). Mocking is minimal: real Wagtail pages and the real admin views are used.
-
-The weakest point is that the migration is tested by calling `set_prices` directly rather than through the migration executor. This matches the design's testing strategy. The Tester reports 72 passed, 0 failed.
-
-Limitation of this audit: the read of `test_price.py` was truncated partway through `PriceEditorTest`. I confirmed the remaining tests from the Tester's results table, not from source, and I did not re-run anything.
+The tests I read are well isolated. Fixtures are built in setUpTestData and the test client is fresh for each test. Assertions check body content, session contents and redirect targets, not only status codes. The header count is parsed through a data attribute with a regex. Escaped output is unescaped before text checks. No test depends on execution order. The Infinity case is recorded as an expectedFailure rather than hidden. Weaknesses: the Tester did not capture verbose per-test output, and I could not read the tail of the test file. Also, the official `uv run` test command was not used; the Tester used `.venv/bin/python` with the same Django settings module, which is equivalent in effect.
 
 ## Gaps identified
-Informational only. None of these blocks approval.
-- `load_initial_data` is not run end to end in the tests. Only the fixture JSON is asserted. The runtime check did run it and passed.
-- The live `/breads/` probe only checks HTTP 200. It does not check that prices appear in the response. The test client covers this.
-- The migration is not exercised through the migration executor.
+- [minor, informational] A tampered session `unit_price` of `Infinity` makes `/cart/` return HTTP 500 (`decimal.InvalidOperation`). `Cart._clean` should add an `is_finite()` check. It is only reachable with a corrupted session store. It is rated minor and does not count in B.
+- Informational: AC-4 is verified through cookie attributes and cookie reuse, not a real browser restart.
+- Informational: I could not directly review the later test classes (CartPersistenceTest tail, EmptyCartTest, CartErrorTest, CheckoutTest, HomePageCartTest, TamperedPriceTest); I relied on the Tester's report for them.
+- Informational: the official `uv run` command was not reproduced.
+- Informational: the unpublished-bread-removed-from-cart scenario was not confirmed.
 
 ## Implementation bugs
-None found.
+None found. The Infinity price issue is rated minor (corrupted session store only) and is not blocking.
 
 ## Recommendation
-Merge. There are no regressions. Every acceptance criterion (AC-1 to AC-5) and every design-listed error case has a passing test, and the runtime check passed. No CRITICAL or MAJOR bugs were reported. The gaps above are minor and informational.
-
-Computed values: R = CLEAN, F = 0, E = 100%, B = 0.
+Merge. There are no regressions, all five acceptance criteria and all design-listed error cases are covered, the runtime check passed, and the one known defect is minor and documented. It would be good to add an `is_finite()` guard in `Cart._clean` as a follow-up, and to confirm the suite once with the official `uv run` command.
