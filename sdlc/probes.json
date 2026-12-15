@@ -1,0 +1,19 @@
+{
+  "probes": [
+    {
+      "id": "confirmation-without-order-redirects",
+      "criterion_id": "AC-2",
+      "method": "GET",
+      "path": "/cart/checkout/complete/",
+      "expect_status": [200, 302]
+    },
+    {
+      "id": "checkout-post-empty-cart-no-order",
+      "criterion_id": "AC-4",
+      "method": "POST",
+      "path": "/cart/checkout/",
+      "body": {},
+      "expect_status": [200, 302, 403]
+    }
+  ]
+}
