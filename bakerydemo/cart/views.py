@@ -19,7 +19,9 @@ from django.views.decorators.http import (
 
 from bakerydemo.breads.models import BreadPage, BreadsIndexPage
 from bakerydemo.cart.forms import CheckoutForm
+from bakerydemo.cart.models import Order
 from bakerydemo.cart.session_cart import Cart
+from bakerydemo.payments import get_provider
 
 CENT = Decimal("0.01")
 
@@ -112,9 +114,49 @@ def checkout_view(request: HttpRequest) -> HttpResponse:
         return HttpResponseRedirect(reverse("cart:cart"))
     form = CheckoutForm(request.POST or None, initial=request.session.get("checkout"))
     if request.method == "POST" and form.is_valid():
-        request.session["checkout"] = form.cleaned_data
-        messages.success(request, "Your checkout details have been saved.")
-        return HttpResponseRedirect(reverse("cart:checkout"))
+        cleaned = form.cleaned_data
+        provider = get_provider(cleaned["payment_method"])
+        result = provider.charge(grand_total, "EUR", "Bakery order")
+        if not result.success:
+            form.add_error(
+                "payment_method", "Payment could not be processed. Please try again."
+            )
+        else:
+            Order.objects.create(
+                billing_email=cleaned["billing_email"],
+                billing={
+                    key: value
+                    for key, value in cleaned.items()
+                    if key.startswith("billing_")
+                },
+                delivery={
+                    key: value
+                    for key, value in cleaned.items()
+                    if key.startswith("delivery_")
+                },
+                lines=[
+                    {
+                        "title": line["page"].title,
+                        "quantity": line["quantity"],
+                        "unit_price": str(line["unit_price"]),
+                        "line_total": str(line["line_total"]),
+                    }
+                    for line in lines
+                ],
+                total=grand_total,
+                currency="EUR",
+                payment_provider=provider.key,
+                payment_method_label=provider.label,
+                payment_status=result.status,
+                payment_reference=result.reference,
+            )
+            request.session["checkout"] = cleaned
+            messages.success(request, "Your checkout details have been saved.")
+            messages.success(
+                request,
+                f"Payment received via {provider.label}. Reference: {result.reference}",
+            )
+            return HttpResponseRedirect(reverse("cart:checkout"))
     return render(
         request,
         "cart/checkout.html",

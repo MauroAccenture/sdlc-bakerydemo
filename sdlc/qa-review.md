@@ -4,48 +4,47 @@
 APPROVED
 
 ## Regression verdict
-CLEAN - no regressions.
-The two existing test_cart.py tests that asserted the old placeholder (test_post_on_cart_and_checkout_returns_405, test_checkout_placeholder_returns_200) were updated, as the design requires. The Tester classifies both as UPDATED, not REGRESSION. The full suite ran 145 tests and finished OK with 1 expected failure. The baseline file only holds log output from an earlier run (120 tests, OK, 1 expected failure), so it lists no failing tests.
+CLEAN — no regressions
+
+The Tester ran 171 tests: 170 passed, 0 failed, and 1 expected failure that was already in the baseline of 145 tests. test_checkout and test_cart are green. sdlc/test-baseline.txt holds only a logged traceback (decimal.InvalidOperation), not a FAIL line.
 
 ## Coverage audit
 | Endpoint / scenario | Tested? | Test name |
 |---|---|---|
-| AC-1 GET with item shows sections, summary, title, total | Yes | test_ac1_get_with_item_renders_sections_and_summary, test_ac1_order_summary_total_for_two_breads |
-| AC-2 empty POST: every required field flagged, nothing saved | Yes | test_ac2_empty_post_rejects_and_flags_every_required_field, test_ac2_error_messages_are_rendered_in_page |
-| AC-2 delivery errors absent when box ticked | Yes | test_ac2_empty_post_with_checkbox_has_no_delivery_errors |
-| AC-2 whitespace-only value | Yes | test_ac2_whitespace_only_value_is_required_error |
-| AC-2 invalid email | Yes | test_ac2_invalid_email_shows_error |
-| Delivery required when box is unticked | Yes | test_unticked_with_blank_delivery_requires_each_delivery_field |
-| Payment method invalid or missing | Yes | test_payment_method_not_paypal_is_rejected, test_payment_method_missing_is_rejected |
-| Max-length boundary (100 and 101) | Yes | test_field_at_max_length_is_accepted, test_field_over_max_length_is_rejected |
-| AC-3 same_as_billing copies all six fields | Yes (name and Tester description only; see Gaps) | test_ac3_same_as_billing_copies_billing_to_delivery |
-| AC-3 billing wins over differing delivery values | Yes (name and Tester description only) | test_ac3_billing_wins_over_differing_delivery_values |
-| Valid POST without tick keeps delivery as entered | Yes (name and Tester description only) | test_unticked_with_complete_delivery_keeps_delivery |
-| Success message and prefill; cart left intact | Yes (name and Tester description only) | test_valid_post_follow_shows_success_message_and_prefills, test_valid_post_keeps_cart_intact |
-| AC-4 empty cart GET: redirect and message | Yes | test_ac4_get_empty_cart_redirects_to_cart, test_ac4_get_empty_cart_shows_message |
-| AC-4 empty cart POST: redirect, message, nothing saved | Yes | test_ac4_post_empty_cart_redirects_without_saving, test_ac4_post_empty_cart_follow_shows_message |
-| AC-5 PayPal listed | Yes | test_ac5_payment_section_lists_paypal |
-| CSRF enforced (403) | Yes (name and Tester description only) | test_post_without_csrf_token_returns_403 |
-| PUT and DELETE return 405 | Yes (name and Tester description only) | test_put_and_delete_return_405 |
-| Cart page still renders and links to checkout | Yes | test_cart_page_still_links_to_checkout, plus the updated tests in test_cart.py |
-| Runtime check: empty-cart GET to /cart/checkout/ | PASSED | Probe reported HTTP 200, which is presumably the followed redirect target. It is weak but sufficient, because redirects are covered by tests. |
+| AC-1: mock provider called once on a valid PayPal POST | Yes | test_ac1_valid_paypal_post_calls_mock_provider_once |
+| AC-1: no network (checkout) | Yes | test_ac1_no_network_connection_needed_for_checkout |
+| AC-1: no network (provider) | Yes | test_ac1_charge_makes_no_network_connection |
+| AC-2: one paid Order, MOCK-PAYPAL- reference, total 4.50, provider paypal | Yes | test_ac2_valid_post_creates_one_paid_order_with_reference |
+| AC-3: registry returns and lists a second provider | Yes | test_ac3_registered_fake_provider_is_returned_and_listed |
+| AC-3: checkout uses the fake provider with no view change | Yes | test_ac3_fake_provider_used_by_checkout_without_view_changes |
+| AC-3: GET checkout shows value="fake" | Yes | test_ac3_get_checkout_lists_registered_fake_provider |
+| AC-3: mock not called when fake is chosen | Yes | test_ac3_fake_provider_does_not_call_mock_paypal |
+| AC-4: admin index shows "PayPal (mock)" | Yes | test_ac4_admin_index_shows_paypal_mock_label |
+| AC-4: admin inspect shows "PayPal (mock)" | Yes | test_ac4_admin_inspect_shows_paypal_mock_label |
+| Admin requires login | Yes | test_admin_orders_require_login |
+| Error: provider failure gives 200, no Order, no session, error message | Yes | test_failed_payment_rerenders_with_error_and_no_order |
+| Error: invalid form (unknown method "card") creates no Order | Yes | test_invalid_form_creates_no_order |
+| Error: blank form creates no Order | Yes | test_blank_form_creates_no_order |
+| Error: empty cart creates no Order | Yes | test_empty_cart_creates_no_order |
+| Error: unknown provider key raises UnknownProviderError (registry) | Yes | test_unknown_provider_raises_error |
+| Unknown provider through the view (500 path) | No | Design says it cannot happen, because the form validates against the registry. |
+| Session and flash message kept on success | Yes | test_session_checkout_saved_on_success, test_success_flash_message_shows_label_and_reference |
+| Interface is abstract and result is immutable | Yes | test_provider_interface_is_abstract, test_payment_result_is_immutable |
+| Existing checkout and cart tests | Yes | Regression report: all pass |
+| Runtime check | PASSED | The app starts and serves HTTP 200. Checkout and admin were not exercised at runtime. Probes are empty by design, so AC coverage is by tests only. |
 
 ## Test quality assessment
-The tests extend CartTestBase from test_cart.py, so they follow the existing fixtures and the Django TestCase conventions. Each test builds its own cart through the base class, and Django's per-test session and database isolation means none of them depends on another. Assertions check form error content, session contents, redirect targets and rendered text, not just status codes. The boundary tests (100 and 101 characters), the whitespace test and the CSRF and 405 tests cover the edges. The blank_post helper submits blank strings the way a browser does, which is a realistic and documented choice. Mocking is minimal.
-
-Limitation of this audit: both of my reads of test_checkout.py were truncated inside CheckoutSubmitTest. I read the AC-3, CSRF, 405, success-message and prefill test bodies in neither read. I accepted those tests on the strength of the Tester's report, which lists them as passing with matching names and descriptions. The design's section 7 was also truncated at the same point. I judged error-case coverage against the Tester's list of covered cases and the testing strategy in section 8.
+The tests assert on body content and database state, not only on status codes. They check Order fields, the flash text, form errors, session contents and the admin page text. The registry is snapshotted and restored through addCleanup in both test modules, so tests do not depend on order, and one test checks that the registry is clean. The mocks are sensible: network access is blocked at socket.connect, a patch of the mock provider's charge is used to count calls, and real fake providers drive the AC-3 path through the real view. The admin tests use a real superuser and the real viewset URLs. No flakiness is visible.
 
 ## Gaps identified
-- Informational: the test bodies after CheckoutSubmitTest.test_ac3_same_as_billing_copies_billing_to_delivery were not independently read. See the limitation above.
-- Informational: a POST with a fully empty body is treated as an unbound form and shows no errors. The tests submit blank strings, as browsers do. Minor.
-- Informational: tampered unit_price values (NaN or Infinity) are untested on the checkout page. The same helper already fails on /cart/ as an expected failure in the existing suite. Minor.
-- Informational: the runtime probe only checks the empty-cart redirect path. It does not exercise a cart with items. Tests cover that.
-- Informational: the "Error" title on every message, including success messages, comes from the shared messages.html. Cosmetic.
-- Informational: the official `uv run` test command was not reproduced. The Tester used .venv/bin/python.
-- Informational, Code reviewer risk areas: all five are covered. The checkout GET and POST, the empty-cart redirect, the PayPal default and the cart-page link are covered by new tests. The _build_lines refactor and the cart behaviour are covered by the existing test_cart.py tests, which pass in the full suite.
+- Informational: the Order admin add and edit views, and Order.__str__, are not tested.
+- Informational: the code reviewer's minor finding that add_view_enabled should be False is not tested.
+- Informational: the UnknownProviderError 500 path through the view is not tested. The design says it is unreachable.
+- Informational: checkout and admin were not exercised at runtime. The runtime check only proved that the app starts, so this is unverified beyond the test runner.
+- Informational: every code-reviewer regression risk is covered, in the Test cases or Regression report tables. That includes the form choices, the session and flash on success, the failure branch, AC-1 to AC-4, and migration 0001, which was applied by the test database and the runtime migrate step.
 
 ## Implementation bugs
 None found.
 
 ## Recommendation
-Merge. R is CLEAN, F is 0, B is 0, and every documented error case the Tester lists has a test, so E is at or above 80%. The runtime check passed. It was a weak probe, but redirects and form behaviour are covered by tests. The gaps above are minor and informational.
+Merge. There are no regressions, every acceptance criterion has direct tests, and the documented error cases are covered at about 4 of 5, or more (80% or higher). The only error case without a test is the unreachable unknown-provider path through the view. The gaps are informational, and the runtime verification of checkout and admin is a noted limitation.

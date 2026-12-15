@@ -2,10 +2,9 @@
 
 | Criterion | Probe(s) | Test file(s) | Status |
 |---|---|---|---|
-| **AC-1** Given a cart with items, When the visitor opens checkout, Then the form shows bi | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-2** Given a mandatory field is empty, When the visitor submits, Then the form is not | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-3** Given the reuse-billing option is ticked, When the visitor submits, Then the del | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-4** Given an empty cart, When the visitor opens the checkout URL, Then they are redi | checkout-empty-cart-redirects | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | verified |
-| **AC-5** Given the payment section, When it renders, Then PayPal is listed as an availabl | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
+| **AC-1** Given a valid checkout form with PayPal selected, When the visitor submits, Then | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
+| **AC-2** Given the mock provider runs, When it returns, Then the order payment status is  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
+| **AC-3** Given the payment provider interface, When a second provider class is registered | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
+| **AC-4** Given the mock is used, When the admin views the order, Then the payment method  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
 
 Test-linked criteria pass or fail with the suite: PASS

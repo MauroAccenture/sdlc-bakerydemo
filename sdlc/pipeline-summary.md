@@ -1,7 +1,7 @@
-## 🤖 AI-generated feature: Checkout form for billing, delivery and payment method
+## 🤖 AI-generated feature: Mock PayPal payment method
 
 ### Design
-I wrote sdlc/design.md, sdlc/deliverables.json and sdlc/probes.json for the checkout form. The design replaces the placeholder cart:checkout view with a server-validated CheckoutForm covering billing, delivery with a "same as billing" option, and a PayPal payment method. It also adds an order summar
+I designed the mock PayPal payment method and wrote sdlc/design.md, sdlc/deliverables.json and sdlc/probes.json (the write_file results confirmed all three). The design adds a bakerydemo/payments/ package (provider interface, registry, mock provider with no network call), a cart Order model storing 
 
 ### Implementation
 Build summary
@@ -10,13 +10,13 @@ Build summary
 ✅ approved
 
 ### Tests
-I wrote bakerydemo/cart/tests/test_checkout.py with 25 tests covering AC-1 to AC-5 and the error cases in design section 7. The full suite passes: 145 tests ran, OK, with 1 expected failure that was already in the suite. Ruff check and format were clean. I ran everything with .venv/bin/python, not t
+A = 0
 
 ### QA
 ✅ approved
 
 ### Cost
-Model spend for this run: $3.0274 of $7.00 budget (ModelGateway ledger).
+Model spend for this run: $3.3407 of $7.00 budget (ModelGateway ledger).
 
 ---
 See `sdlc/` for full agent reports.
@@ -25,10 +25,9 @@ See `sdlc/` for full agent reports.
 
 | Criterion | Probe(s) | Test file(s) | Status |
 |---|---|---|---|
-| **AC-1** Given a cart with items, When the visitor opens checkout, Then the form shows bi | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-2** Given a mandatory field is empty, When the visitor submits, Then the form is not | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-3** Given the reuse-billing option is ticked, When the visitor submits, Then the del | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
-| **AC-4** Given an empty cart, When the visitor opens the checkout URL, Then they are redi | checkout-empty-cart-redirects | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | verified |
-| **AC-5** Given the payment section, When it renders, Then PayPal is listed as an availabl | - | app/bakerydemo/cart/tests/test_cart.py, app/bakerydemo/cart/tests/test_checkout.py | test-linked |
+| **AC-1** Given a valid checkout form with PayPal selected, When the visitor submits, Then | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
+| **AC-2** Given the mock provider runs, When it returns, Then the order payment status is  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
+| **AC-3** Given the payment provider interface, When a second provider class is registered | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
+| **AC-4** Given the mock is used, When the admin views the order, Then the payment method  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
 
 Test-linked criteria pass or fail with the suite: PASS

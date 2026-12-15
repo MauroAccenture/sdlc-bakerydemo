@@ -1,22 +1,18 @@
 [
   {
     "id": "AC-1",
-    "text": "Given a cart with items, When the visitor opens checkout, Then the form shows billing, delivery and payment sections and the order summary."
+    "text": "Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made."
   },
   {
     "id": "AC-2",
-    "text": "Given a mandatory field is empty, When the visitor submits, Then the form is not accepted and each missing field shows an error message."
+    "text": "Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order."
   },
   {
     "id": "AC-3",
-    "text": "Given the reuse-billing option is ticked, When the visitor submits, Then the delivery address is copied from the billing address."
+    "text": "Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view."
   },
   {
     "id": "AC-4",
-    "text": "Given an empty cart, When the visitor opens the checkout URL, Then they are redirected to the cart page with a message."
-  },
-  {
-    "id": "AC-5",
-    "text": "Given the payment section, When it renders, Then PayPal is listed as an available payment method."
+    "text": "Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock)."
   }
 ]
