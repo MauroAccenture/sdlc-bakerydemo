@@ -1,39 +1,48 @@
 [
   {
     "criterion": "AC-1",
-    "text": "Given a valid checkout form with PayPal selected, When the visitor submits, Then the mock provider is called and no external network request is made.",
+    "text": "Given orders exist, When a staff user opens the orders listing in the admin, Then orders are listed with order number, date, total and status.",
     "probes": [],
     "tests": [
-      "app/bakerydemo/cart/tests/test_checkout_payment.py",
-      "app/bakerydemo/payments/tests/test_payments.py"
+      "app/bakerydemo/cart/tests/test_order_admin.py"
     ],
     "status": "test-linked"
   },
   {
     "criterion": "AC-2",
-    "text": "Given the mock provider runs, When it returns, Then the order payment status is set to paid and a transaction reference is saved with the order.",
+    "text": "Given an order, When staff search by its order number, Then only that order is returned.",
     "probes": [],
     "tests": [
-      "app/bakerydemo/cart/tests/test_checkout_payment.py"
+      "app/bakerydemo/cart/tests/test_order_admin.py"
     ],
     "status": "test-linked"
   },
   {
     "criterion": "AC-3",
-    "text": "Given the payment provider interface, When a second provider class is registered, Then the checkout uses it without changes to the checkout view.",
+    "text": "Given an order in status new, When staff change the status to preparing, Then the new status is saved and the change time is recorded.",
     "probes": [],
     "tests": [
-      "app/bakerydemo/cart/tests/test_checkout_payment.py",
-      "app/bakerydemo/payments/tests/test_payments.py"
+      "app/bakerydemo/cart/tests/test_order_admin.py"
     ],
     "status": "test-linked"
   },
   {
     "criterion": "AC-4",
-    "text": "Given the mock is used, When the admin views the order, Then the payment method is shown as PayPal (mock).",
+    "text": "Given a user without order permissions, When they open the orders admin, Then access is denied.",
+    "probes": [
+      "orders-admin-anonymous-denied"
+    ],
+    "tests": [
+      "app/bakerydemo/cart/tests/test_order_admin.py"
+    ],
+    "status": "FAILED"
+  },
+  {
+    "criterion": "AC-5",
+    "text": "Given an order, When staff open its detail view, Then billing, delivery, items, totals and payment reference are displayed.",
     "probes": [],
     "tests": [
-      "app/bakerydemo/cart/tests/test_checkout_payment.py"
+      "app/bakerydemo/cart/tests/test_order_admin.py"
     ],
     "status": "test-linked"
   }

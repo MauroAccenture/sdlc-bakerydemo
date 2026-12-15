@@ -2,9 +2,10 @@
 
 | Criterion | Probe(s) | Test file(s) | Status |
 |---|---|---|---|
-| **AC-1** Given a valid checkout form with PayPal selected, When the visitor submits, Then | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
-| **AC-2** Given the mock provider runs, When it returns, Then the order payment status is  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
-| **AC-3** Given the payment provider interface, When a second provider class is registered | - | app/bakerydemo/cart/tests/test_checkout_payment.py, app/bakerydemo/payments/tests/test_payments.py | test-linked |
-| **AC-4** Given the mock is used, When the admin views the order, Then the payment method  | - | app/bakerydemo/cart/tests/test_checkout_payment.py | test-linked |
+| **AC-1** Given orders exist, When a staff user opens the orders listing in the admin, The | - | app/bakerydemo/cart/tests/test_order_admin.py | test-linked |
+| **AC-2** Given an order, When staff search by its order number, Then only that order is r | - | app/bakerydemo/cart/tests/test_order_admin.py | test-linked |
+| **AC-3** Given an order in status new, When staff change the status to preparing, Then th | - | app/bakerydemo/cart/tests/test_order_admin.py | test-linked |
+| **AC-4** Given a user without order permissions, When they open the orders admin, Then ac | orders-admin-anonymous-denied | app/bakerydemo/cart/tests/test_order_admin.py | FAILED |
+| **AC-5** Given an order, When staff open its detail view, Then billing, delivery, items,  | - | app/bakerydemo/cart/tests/test_order_admin.py | test-linked |
 
 Test-linked criteria pass or fail with the suite: PASS

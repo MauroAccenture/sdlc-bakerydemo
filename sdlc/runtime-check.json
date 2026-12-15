@@ -1,3 +1,5 @@
 {
-  "probes": {}
+  "probes": {
+    "orders-admin-anonymous-denied": false
+  }
 }

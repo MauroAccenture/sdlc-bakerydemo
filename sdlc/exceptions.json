@@ -1,5 +1,16 @@
 {
-  "run_id": "9795a70d-976f-4750-a73a-ad4ea57d5d8d",
-  "created": "2026-12-15T14:26:37.272798+00:00",
-  "exceptions": []
+  "run_id": "9c7b093a-4775-4f25-9643-21c3e7f59d04",
+  "created": "2026-12-15T15:21:16.557573+00:00",
+  "exceptions": [
+    {
+      "stage": "code_review",
+      "class": "rejected",
+      "detail": "Code review not APPROVED after all retries (sdlc/code-review.md)"
+    },
+    {
+      "stage": "code_reviewer",
+      "class": "loop_exhausted",
+      "detail": "coder_loop exhausted after 2 attempts (code_reviewer still 'rejected'); continuing to 'approved' with the finding recorded"
+    }
+  ]
 }

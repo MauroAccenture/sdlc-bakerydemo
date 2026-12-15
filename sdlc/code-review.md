@@ -1,42 +1,43 @@
 # Code review
 
 ## Verdict
-APPROVED
+REJECTED
 
 ## Summary
-The implementation matches the design. The new `bakerydemo/payments` package has a provider interface, a registry and a mock PayPal provider, and the mock makes no network call. `cart.Order` and its migration match design section 5. `checkout_view` resolves the provider through `get_provider` only, and the form choices are built from the registry, so AC-3 holds. On success it creates the Order with status `paid` and a `MOCK-PAYPAL-...` reference (AC-1, AC-2). The admin viewset shows `payment_method_label`, which is "PayPal (mock)" (AC-4). The failure branch re-renders with an error and stores nothing, as specified. No files outside the design scope were changed. The runtime check only proves that the app starts and serves HTTP 200; it did not exercise checkout or the admin. The Order admin page and a real checkout POST were not run, so those paths are not verified at runtime. No new client-side calls were added. The design found no company guidelines, so none were applied.
+The implementation matches the design: model fields, save() stamping, backfill migration, filterset, search, list/inspect fields, status panel and the checkout status. All four deliverables exist and are non-empty. However, sdlc/runtime-check.md is FAILED (probe `orders-admin-anonymous-denied`: GET /admin/orders/ -> HTTP 200, expected 302). The runtime check is ground truth, and the Coder reports that no code changed this pass and that the failure is not fixed. The service log shows the server did answer 302 to /admin/login/?next=/admin/orders/, so the probe most likely followed the redirect and received the login page (200). That points to the probe configuration, not the app. It is still an unresolved FAILED result, so the change cannot be approved. build-summary.md was also not updated this pass.
 
 ## Findings
 | Severity | File | Line / area | Issue | Suggested fix |
 |---|---|---|---|---|
-| minor | bakerydemo/cart/wagtail_hooks.py | OrderViewSet | The add view is enabled by default, but `panels` contains only `payment_status`. An admin who creates an Order there would hit an IntegrityError (null JSONFields) or save an empty order. Orders should only be created by checkout. | Set `add_view_enabled = False`. |
-| minor | bakerydemo/cart/migrations/0001_initial.py | formatting | Generated style: single quotes, and an empty `dependencies` list spread over two lines. `ruff format --check .` could fail if migrations are not excluded in the ruff config. | Run `ruff format` on the file, or confirm that migrations are excluded. |
-| nit | bakerydemo/cart/views.py | Order.objects.create | The order is created inline in the view. A small helper would shorten `checkout_view`. | Optional: extract `_create_order(...)`. |
+| critical | sdlc/runtime-check.md | probe orders-admin-anonymous-denied | Runtime check FAILED: GET /admin/orders/ -> HTTP 200, expected [302]. The log shows 302 followed by the login page, so the probe likely follows redirects. Still unresolved. | Re-run the runtime check with redirects disabled, or accept the final login page (200, 'Sign in - Wagtail') as the denial. Confirm the result is PASSED. |
+| minor | app/bakerydemo/cart/models.py | save() | When `update_fields` is passed and order_number is unset, order_number is assigned only through a separate UPDATE. This is fine, but the stamped status_changed_at is added to update_fields only if the status changed. | None required. |
+| minor | sdlc/build-summary.md | whole file | Not updated this pass (the Coder's edit call failed). | Update it through tool_calls. |
 
 ## Checklist
-- [x] Implementation matches the design
-- [x] Endpoints, parameters and response shapes are correct
-- [x] Error cases are handled as specified in design section 7
+- [x] Implementation matches the design exactly
+- [x] All endpoints, parameters, and response shapes are correct
+- [x] All error cases are handled as specified in design section 7 (via Wagtail's permission policy)
 - [x] No silent failures or swallowed exceptions
-- [x] Inputs are validated (the form validates `payment_method` against the registry)
-- [x] No secrets are logged or returned
-- [x] Auth is unchanged (the Wagtail admin viewset is permission-protected by Wagtail)
-- [x] No string-interpolated queries
+- [x] All inputs are validated before use
+- [x] Passwords/secrets are never logged or returned
+- [x] Authentication/authorization is enforced (Wagtail ModelViewSet permission policy)
+- [x] No string-interpolated database queries
 - [x] No sensitive data in error messages
 - [x] Code matches the existing style
-- [x] Functions are small and single-purpose (the view is a little long, which is a nit)
-- [x] No dead code
+- [x] Functions are small and single-purpose
+- [x] No dead code or unnecessary complexity
 - [x] Type annotations are present
-- [x] Maintainability: the mock is clearly labelled, and constants are acceptable
-- [x] Scope: only the design's files were changed
+- [x] Maintainable
+- [x] Magic numbers/strings extracted (STATUS_CHOICES)
+- [x] Error messages are clear
+- [x] Only files in the design scope modified
 - [x] No undocumented out-of-scope changes
+- [ ] Runtime check passed (FAILED)
 
 ## Regression risk areas
-- `bakerydemo/cart/forms.py`: choices are now set in `__init__`. Check that the rendered radio options, `initial="paypal"` and rejection of unknown methods such as "card" still work.
-- `bakerydemo/cart/views.py`: a successful POST must still store `session["checkout"]`, flash "Your checkout details have been saved.", redirect to `cart:checkout` and leave the cart intact. An invalid POST must create no Order. A provider failure must give a 200 response, a `payment_method` error, no Order and no session entry.
-- Test AC-3 by registering a second provider and posting with its key, without changing the view. Clean up the registry afterwards.
-- Test AC-1 by asserting that no socket or network call is made.
-- Test AC-2: `payment_status == "paid"` and the reference starts with `MOCK-PAYPAL-`.
-- Test AC-4: the Wagtail admin list and inspect pages for orders show "PayPal (mock)". Not yet run at runtime.
-- The new cart migration 0001 must apply cleanly on the existing database. The runtime-check `migrate` step passed.
-- Session serialisation of `cleaned` data (all strings and booleans, so JSON-safe).
+- cart/tests/test_checkout_payment.py::OrderAdminTest (list shows 'PayPal (mock)' and payment_reference; inspect view).
+- checkout_view order creation: status is 'paid' or 'new', and order_number is assigned after the first save.
+- Migration 0002 backfill on existing rows (order_number uniqueness, status, status_changed_at).
+- Admin list search (?q=BK-...), status filter and created-date range filter (DateRangePickerWidget).
+- Status edit via /admin/orders/edit/<pk>/ stamps status_changed_at; add/delete views disabled.
+- Access denied for anonymous users and users without cart.view_order / cart.change_order.

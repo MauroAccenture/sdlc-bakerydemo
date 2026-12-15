@@ -1,3 +1,11 @@
 {
-  "probes": []
+  "probes": [
+    {
+      "id": "orders-admin-anonymous-denied",
+      "criterion_id": "AC-4",
+      "method": "GET",
+      "path": "/admin/orders/",
+      "expect_status": 302
+    }
+  ]
 }
