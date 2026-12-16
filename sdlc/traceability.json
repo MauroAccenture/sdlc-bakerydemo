@@ -1,0 +1,49 @@
+[
+  {
+    "criterion": "AC-1",
+    "text": "Given an editor opens a bread page in the Wagtail admin, When they view the content panels, Then a gluten-free checkbox is shown and can be saved.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/breads/test_gluten_free.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-2",
+    "text": "Given a bread page is saved with gluten free checked, When a reader opens its detail page, Then the page shows that the bread is gluten free.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/breads/test_gluten_free.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-3",
+    "text": "Given a bread page is saved with gluten free unchecked, When a reader opens its detail page, Then the page does not show the gluten-free indication.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/breads/test_gluten_free.py"
+    ],
+    "status": "test-linked"
+  },
+  {
+    "criterion": "AC-4",
+    "text": "Given a bread page with gluten free set, When an API client requests the bread page via the pages API, Then the response includes `gluten_free` with the boolean value.",
+    "probes": [
+      "api-bread-gluten-free-field"
+    ],
+    "tests": [
+      "app/bakerydemo/breads/test_gluten_free.py"
+    ],
+    "status": "verified"
+  },
+  {
+    "criterion": "AC-5",
+    "text": "Given bread pages that existed before the migration, When the migration runs, Then they have gluten_free = false and no other field changes.",
+    "probes": [],
+    "tests": [
+      "app/bakerydemo/breads/test_gluten_free.py"
+    ],
+    "status": "test-linked"
+  }
+]
