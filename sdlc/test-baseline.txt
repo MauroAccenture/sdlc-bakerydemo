@@ -1,0 +1,29 @@
+Found 11 test(s).
+System check identified no issues (0 silenced).
+Creating test database for alias 'default'...
+[2026-12-16 16:39:02,555][294482][INFO][wagtail] Page created: "Home" id=3 content_type=base.HomePage path=/test-home/
+[2026-12-16 16:39:02,565][294482][INFO][wagtail] Page edited: "Home" id=3 revision_id=1
+[2026-12-16 16:39:02,578][294482][INFO][wagtail] Published: "Home" pk=3 revision_id=1
+[2026-12-16 16:39:02,633][294482][INFO][wagtail] Page created: "Home" id=4 content_type=base.HomePage path=/test-home-2/
+[2026-12-16 16:39:02,641][294482][INFO][wagtail] Page edited: "Home" id=4 revision_id=2
+[2026-12-16 16:39:02,655][294482][INFO][wagtail] Published: "Home" pk=4 revision_id=2
+...[2026-12-16 16:39:03,137][294482][INFO][wagtail] Page created: "Home" id=3 content_type=base.HomePage path=/seo-home/
+[2026-12-16 16:39:03,147][294482][INFO][wagtail] Page edited: "Home" id=3 revision_id=1
+[2026-12-16 16:39:03,161][294482][INFO][wagtail] Published: "Home" pk=3 revision_id=1
+.[2026-12-16 16:39:03,574][294482][INFO][wagtail] Page created: "No description" id=4 content_type=base.HomePage path=/seo-no-description/
+[2026-12-16 16:39:03,584][294482][INFO][wagtail] Page edited: "No description" id=4 revision_id=2
+[2026-12-16 16:39:03,603][294482][INFO][wagtail] Published: "No description" pk=4 revision_id=2
+.[2026-12-16 16:39:03,623][294482][INFO][wagtail] Page created: "No image" id=4 content_type=base.HomePage path=/seo-no-image/
+[2026-12-16 16:39:03,633][294482][INFO][wagtail] Page edited: "No image" id=4 revision_id=2
+[2026-12-16 16:39:03,651][294482][INFO][wagtail] Published: "No image" pk=4 revision_id=2
+...[2026-12-16 16:39:03,709][294482][INFO][wagtail] Page created: "Blog" id=3 content_type=blog.BlogIndexPage path=/home/blog/
+[2026-12-16 16:39:03,724][294482][INFO][wagtail] Page created: "First Post" id=4 content_type=blog.BlogPage path=/home/blog/first-post/
+[2026-12-16 16:39:03,739][294482][INFO][wagtail] Page edited: "First Post" id=4 revision_id=1
+[2026-12-16 16:39:03,754][294482][INFO][wagtail] Published: "First Post" pk=4 revision_id=1
+[2026-12-16 16:39:03,764][294482][INFO][wagtail] Page created: "Other Post" id=5 content_type=blog.BlogPage path=/home/blog/other-post/
+...
+----------------------------------------------------------------------
+Ran 11 tests in 1.290s
+
+OK
+Destroying test database for alias 'default'...
