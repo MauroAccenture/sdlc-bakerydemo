@@ -161,6 +161,7 @@ class BreadPage(Page):
         FieldPanel("body"),
         FieldPanel("origin"),
         FieldPanel("bread_type"),
+        FieldPanel("gluten_free"),
         MultiFieldPanel(
             [
                 FieldPanel(

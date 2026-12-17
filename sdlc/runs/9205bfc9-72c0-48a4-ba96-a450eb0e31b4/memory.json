@@ -5,6 +5,16 @@
         "dates": 3,
         "finding": "Runtime check FAILED: GET /cart/confirmation/BK-NOSUCH99/ -> HTTP 200, expected [302]. The server log shows a 302 followed by GET / 200, so the probe probably followed the redirect."
       }
+    ],
+    "coder:1": [
+      {
+        "dates": 3,
+        "finding": "There is no `FieldPanel(\"gluten_free\")`. The list is introduction, image, body, origin, bread_type, then the \"Additional Metadata\" MultiFieldPanel. This violates AC-1 and design step 2. The build summary claims the panel was added, but the file does not contain it."
+      },
+      {
+        "dates": 3,
+        "finding": "Runtime check FAILED: GET /cart/confirmation/BK-NOSUCH99/ -> HTTP 200, expected [302]. The server log shows a 302 followed by GET / 200, so the probe probably followed the redirect."
+      }
     ]
   },
   "slot": "recurring_rejection_patterns"
