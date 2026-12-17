@@ -1,0 +1,8 @@
+{
+  "deliverables": [
+    {"path": "bakerydemo/breads/models.py", "type": "MODIFY", "description": "Add gluten_free BooleanField, FieldPanel and APIField to BreadPage.", "agent": "Coder"},
+    {"path": "bakerydemo/breads/migrations/0012_breadpage_gluten_free.py", "type": "CREATE", "description": "AddField migration for BreadPage.gluten_free with default False.", "agent": "Coder"},
+    {"path": "bakerydemo/templates/breads/bread_page.html", "type": "MODIFY", "description": "Show a Gluten free label in the meta box when the flag is set.", "agent": "Coder"},
+    {"path": "bakerydemo/breads/test_gluten_free.py", "type": "CREATE", "description": "Tests covering AC-1 to AC-6.", "agent": "Tester"}
+  ]
+}

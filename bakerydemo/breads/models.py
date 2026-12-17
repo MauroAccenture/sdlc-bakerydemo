@@ -150,6 +150,10 @@ class BreadPage(Page):
         related_name="+",
     )
     ingredients = ParentalManyToManyField("BreadIngredient", blank=True)
+    gluten_free = models.BooleanField(
+        default=False,
+        help_text="Tick if this bread is gluten free.",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("introduction"),
@@ -157,6 +161,7 @@ class BreadPage(Page):
         FieldPanel("body"),
         FieldPanel("origin"),
         FieldPanel("bread_type"),
+        FieldPanel("gluten_free"),
         MultiFieldPanel(
             [
                 FieldPanel(
@@ -183,6 +188,7 @@ class BreadPage(Page):
         APIField("origin"),
         APIField("bread_type"),
         APIField("ingredients"),
+        APIField("gluten_free"),
         APIField(
             "image_hero",
             serializer=ImageRenditionField("fill-1920x600", source="image"),

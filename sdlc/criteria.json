@@ -1,0 +1,26 @@
+[
+  {
+    "id": "AC-1",
+    "text": "Given an editor opens a bread page in the Wagtail admin, When they view the page edit form, Then a gluten-free checkbox is present and unchecked by default."
+  },
+  {
+    "id": "AC-2",
+    "text": "Given an editor ticks gluten free and publishes a bread page, When a reader opens its detail page, Then the page shows a gluten-free label."
+  },
+  {
+    "id": "AC-3",
+    "text": "Given a bread page is not marked gluten free, When a reader opens its detail page, Then no gluten-free label is shown."
+  },
+  {
+    "id": "AC-4",
+    "text": "Given a published bread page marked gluten free, When an API client requests that page from the pages API, Then the response includes gluten_free set to true."
+  },
+  {
+    "id": "AC-5",
+    "text": "Given a published bread page not marked gluten free, When an API client requests that page from the pages API, Then the response includes gluten_free set to false."
+  },
+  {
+    "id": "AC-6",
+    "text": "Given bread pages that existed before this change, When the migration runs, Then they load without error and report gluten_free as false."
+  }
+]
